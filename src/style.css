@@ -2,3 +2,28 @@
    DARSHAN K — dark luxury / stadium HUD
    ========================================================= */
 
+:root {
+  --bg: #050505;
+  --bg-2: #0a0a09;
+  --bg-3: #10100e;
+  --fg: #ece6da;
+  --muted: #8a8478;
+  --dim: #4a463e;
+  --line: rgba(236, 230, 218, 0.085);
+  --line-2: rgba(236, 230, 218, 0.16);
+  --gold: #d4af6a;
+  --platinum: #c6d0db;
+  --accent: var(--gold);
+  --accent-ink: #0b0905;
+  --accent-soft: rgba(212, 175, 106, 0.14);
+
+  --f-wide: 'Michroma', 'Arial Black', sans-serif;
+  --f-serif: 'Instrument Serif', 'Times New Roman', serif;
+  --f-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --pad: clamp(1.2rem, 3.4vw, 3.2rem);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-lux: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
