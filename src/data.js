@@ -1,0 +1,38 @@
+/* ============================================================
+   ✏️  EDIT THIS FILE — every piece of text on the site lives here.
+   Theme: a Computer Science major's portfolio, told in the language of sport.
+   ============================================================ */
+
+export const profile = {
+  name: 'DARSHAN K',
+  initials: 'DK',
+  jersey: '10',                         // your "shirt number"
+  heroLine2: 'Computer Science Major', // elegant serif second line of the hero title
+  role: 'Full-Stack Developer',
+  degree: 'B.E. Computer Science',      // ← your degree
+  college: 'Your College',              // ← your college
+  email: 'hello@yourdomain.com',        // ← your public contact email
+  resume: '#',                          // ← link to your resume PDF
+  available: true,                      // shows the "open to internships" badge
+  tagline: 'A computer science major who plays code like a sport.',
+  intro:
+    'I treat every project like match day — scout the problem, draw up the game plan, execute under pressure ' +
+    'and review the tape afterwards. I build full-stack apps, compete in hackathons and grind DSA the way ' +
+    'athletes grind pre-season. Clean code is my footwork; shipping is the final whistle.',
+};
+
+/* Player profile card in the hero (ratings out of 99) */
+export const playerCard = {
+  rating: 92,
+  position: 'CM · Full-Stack',      // CM = central midfielder, the playmaker
+  attributes: [
+    { label: 'Problem Solving', value: 94 },
+    { label: 'Frontend', value: 91 },
+    { label: 'Backend', value: 87 },
+    { label: 'DSA', value: 90 },
+    { label: 'Teamwork', value: 96 },
+    { label: 'Stamina', value: 93 },
+  ],
+  form: ['W', 'W', 'D', 'W', 'W'],  // last five "matches"
+};
+
