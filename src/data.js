@@ -87,3 +87,52 @@ export const score = {
   possession: { left: 'FRONTEND', right: 'BACKEND', value: 55 },
 };
 
+/* Skills tactics board. Each formation = a group of skills.
+   x / y are positions on the pitch in % (0–100). */
+export const playbook = [
+  {
+    name: 'Frontend',
+    players: [
+      { label: 'JavaScript', x: 50, y: 18 },
+      { label: 'React', x: 24, y: 40 },
+      { label: 'TypeScript', x: 76, y: 40 },
+      { label: 'Three.js', x: 36, y: 66 },
+      { label: 'GSAP', x: 64, y: 66 },
+      { label: 'Tailwind', x: 50, y: 86 },
+    ],
+  },
+  {
+    name: 'Backend',
+    players: [
+      { label: 'Node.js', x: 50, y: 22 },
+      { label: 'Express', x: 20, y: 34 },
+      { label: 'Python', x: 80, y: 34 },
+      { label: 'MongoDB', x: 30, y: 72 },
+      { label: 'PostgreSQL', x: 70, y: 72 },
+      { label: 'REST / APIs', x: 50, y: 52 },
+    ],
+  },
+  {
+    name: 'CS Core',
+    players: [
+      { label: 'DSA', x: 50, y: 14 },
+      { label: 'Java', x: 22, y: 30 },
+      { label: 'C++', x: 78, y: 30 },
+      { label: 'OOP', x: 50, y: 48 },
+      { label: 'DBMS', x: 26, y: 78 },
+      { label: 'OS & Networks', x: 74, y: 78 },
+    ],
+  },
+  {
+    name: 'Tools',
+    players: [
+      { label: 'Git', x: 18, y: 50 },
+      { label: 'GitHub', x: 36, y: 26 },
+      { label: 'Linux', x: 36, y: 74 },
+      { label: 'Docker', x: 62, y: 30 },
+      { label: 'Figma', x: 62, y: 70 },
+      { label: 'VS Code', x: 84, y: 50 },
+    ],
+  },
+];
+
