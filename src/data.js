@@ -36,3 +36,29 @@ export const playerCard = {
   form: ['W', 'W', 'D', 'W', 'W'],  // last five "matches"
 };
 
+/* Pinned manifesto — statements reveal word by word as you scroll.
+   Wrap words in *stars* to set them in gold serif italics. */
+export const manifesto = [
+  'Every bug is an *opponent.* Every commit is a *training rep.*',
+  "I don't just write code — I *play it to win.*",
+];
+
+/* Rotating words in the hero, one set per kit (HOME / AWAY toggle) */
+export const roles = {
+  home: ['DEVELOPER', 'CS MAJOR', 'PLAYMAKER', 'PROBLEM SOLVER'],
+  away: ['FULL-STACK DEV', 'HACKATHON PRO', 'TEAM PLAYER', 'BUILDER'],
+};
+
+export const socials = [
+  { label: 'GitHub', url: 'https://github.com/' },
+  { label: 'LinkedIn', url: 'https://linkedin.com/' },
+  { label: 'LeetCode', url: 'https://leetcode.com/' },
+  { label: 'Instagram', url: 'https://instagram.com/' },
+];
+
+/* Ticker that scrolls like a live sports broadcast */
+export const ticker = [
+  'CS MAJOR', 'FULL-STACK DEVELOPER', 'PROBLEM SOLVER', 'HACKATHONS',
+  'DSA GRIND', 'OPEN TO INTERNSHIPS', 'GAME DAY EVERY DAY', 'SHIP IT',
+];
+
