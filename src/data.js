@@ -62,3 +62,28 @@ export const ticker = [
   'DSA GRIND', 'OPEN TO INTERNSHIPS', 'GAME DAY EVERY DAY', 'SHIP IT',
 ];
 
+/* "Code is my sport" — sports term ⇄ what it means in my workflow */
+export const arenas = [
+  { field: 'Pre-season training', code: 'Daily DSA practice' },
+  { field: 'Scouting the opponent', code: 'Reading requirements & docs' },
+  { field: 'Tactics board', code: 'System design' },
+  { field: 'Passing the ball', code: 'Pull requests & code reviews' },
+  { field: 'Reviewing match tape', code: 'Debugging & post-mortems' },
+  { field: 'Match day', code: 'Shipping to production' },
+];
+
+/* Scoreboard stats — numbers animate up. tag = the sports name for the stat */
+export const stats = [
+  { value: 25, suffix: '+', label: 'Projects Built', tag: 'GOALS' },
+  { value: 1500, suffix: '+', label: 'GitHub Commits', tag: 'TOUCHES' },
+  { value: 400, suffix: '+', label: 'DSA Problems Solved', tag: 'TRAINING REPS' },
+  { value: 8, suffix: '', label: 'Hackathons', tag: 'MATCHES' },
+];
+
+/* Big scoreboard: me vs the bugs. possession = % of time on home vs away */
+export const score = {
+  home: 'DK', homeScore: 42,
+  away: 'BUGS', awayScore: 3,
+  possession: { left: 'FRONTEND', right: 'BACKEND', value: 55 },
+};
+
