@@ -176,3 +176,12 @@ export const projects = [
   },
 ];
 
+/* Career timeline.
+   type: 'match' (competitions / wins) | 'training' (learning) | 'transfer' (internships / roles) */
+export const timeline = [
+  { year: '2026', type: 'match', title: 'Hackathon Winner', text: 'First place at a 36-hour national hackathon.' },
+  { year: '2025', type: 'transfer', title: 'Software Engineering Intern', text: 'Built internal tools and shipped features to production.' },
+  { year: '2025', type: 'training', title: 'Open Source Contributor', text: 'Merged pull requests into open-source projects I use every day.' },
+  { year: '2024', type: 'match', title: 'Coding Contest Finalist', text: 'Reached the finals of an inter-college competitive programming contest.' },
+  { year: '2023', type: 'training', title: 'Kick-off: CS Degree', text: 'Started Computer Science and wrote my first real program.' },
+];
