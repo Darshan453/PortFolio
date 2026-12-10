@@ -136,3 +136,43 @@ export const playbook = [
   },
 ];
 
+/* Projects — shown as "match cards" in a horizontal scroll */
+export const projects = [
+  {
+    title: 'PlayMaker',
+    kind: 'Sports Analytics',
+    year: '2026',
+    desc: 'Dashboard that turns match stats into heatmaps, pass networks and player workload insights for coaches.',
+    stack: ['React', 'Python', 'FastAPI', 'D3'],
+    link: '#',
+    hue: 78,
+  },
+  {
+    title: 'CodeArena',
+    kind: 'Web Platform',
+    year: '2025',
+    desc: 'Real-time competitive coding rooms — 1v1 DSA battles with live scoreboards, ELO ranking and replays.',
+    stack: ['Next.js', 'Socket.io', 'Redis'],
+    link: '#',
+    hue: 190,
+  },
+  {
+    title: 'AlgoViz',
+    kind: 'Education Tool',
+    year: '2025',
+    desc: 'Interactive visualiser for sorting, graph and DP algorithms with step-through playback and complexity notes.',
+    stack: ['TypeScript', 'Canvas', 'Vite'],
+    link: '#',
+    hue: 320,
+  },
+  {
+    title: 'CampusHub',
+    kind: 'Full-Stack App',
+    year: '2024',
+    desc: 'Campus events and clubs platform with RSVPs, team sign-ups and notifications for 2,000+ students.',
+    stack: ['Express', 'PostgreSQL', 'React'],
+    link: '#',
+    hue: 30,
+  },
+];
+
