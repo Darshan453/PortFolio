@@ -57,6 +57,14 @@ em { font-style: normal; }
 .mono em { color: var(--dim); }
 .mono b { font-weight: 500; color: var(--accent); }
 
+/* HUD corner brackets (reusable) */
+.hud-corners { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.hud-corners i { position: absolute; width: 14px; height: 14px; border-color: var(--accent); border-style: solid; border-width: 0; opacity: 0.85; }
+.hud-corners i:nth-child(1) { top: -1px; left: -1px; border-top-width: 1px; border-left-width: 1px; }
+.hud-corners i:nth-child(2) { top: -1px; right: -1px; border-top-width: 1px; border-right-width: 1px; }
+.hud-corners i:nth-child(3) { bottom: -1px; left: -1px; border-bottom-width: 1px; border-left-width: 1px; }
+.hud-corners i:nth-child(4) { bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; }
+
 main { position: relative; z-index: 2; }
 
 /* ---------- nav ---------- */
