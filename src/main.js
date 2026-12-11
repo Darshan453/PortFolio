@@ -13,6 +13,7 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { animate, createDraggable, createDrawable, stagger } from 'animejs';
 
+import { profile, playerCard, roles, manifesto, socials, ticker, arenas, stats, score, playbook, projects, timeline } from './data.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -20,6 +21,39 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+const titleCase = (str) => str.toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase());
+const pad = (n, l = 2) => String(n).padStart(l, '0');
+
+/* =========================================================
+   1. RENDER CONTENT FROM data.js
+   ========================================================= */
+function render() {
+  const year = new Date().getFullYear();
+  const fill = (sel, val) => $$(sel).forEach((el) => (el.textContent = val));
+  fill('[data-year]', year);
+  fill('[data-jersey]', profile.jersey);
+  fill('[data-initials]', profile.initials);
+  fill('[data-name]', profile.name);
+  fill('[data-line2]', profile.heroLine2);
+  fill('[data-role]', profile.role);
+  fill('[data-home]', score.home);
+  fill('[data-away]', score.away);
+  fill('.pos-left', score.possession.left);
+  fill('.pos-right', score.possession.right);
+  fill('[data-degree]', `${profile.degree} · ${profile.college}`);
+  fill('[data-tagline]', profile.tagline);
+  fill('[data-intro]', profile.intro);
+  fill('[data-email]', profile.email);
+  fill('[data-fullname]', titleCase(profile.name));
+  $('.hero-title').setAttribute('aria-label', `${profile.name} — ${profile.heroLine2}`);
+  $$('[data-email-link]').forEach((a) => (a.href = `mailto:${profile.email}`));
+  if (!profile.available) $$('[data-available]').forEach((el) => el.remove());
+  document.title = `${titleCase(profile.name)} — CS Major Portfolio`;
+
+}
+
+render();
+
 /* =========================================================
    2. SMOOTH SCROLL (Lenis ⇄ GSAP)
    ========================================================= */
