@@ -50,6 +50,15 @@ function render() {
   if (!profile.available) $$('[data-available]').forEach((el) => el.remove());
   document.title = `${titleCase(profile.name)} — CS Major Portfolio`;
 
+  // hero player card
+  fill('[data-rating]', '00');
+  fill('[data-position]', playerCard.position);
+  $('.pc-attrs').innerHTML = playerCard.attributes
+    .map((a) => `<li><span>${a.label}</span><span class="pc-bar"><i style="--v:${Math.max(0.05, (a.value - 40) / 59).toFixed(3)}"></i></span><b data-to="${a.value}">00</b></li>`)
+    .join('');
+  $('.pc-form').innerHTML = playerCard.form.map((f) => `<i class="${f === 'W' ? 'w' : ''}">${f}</i>`).join('');
+  $$('[data-resume]').forEach((a) => (a.href = profile.resume));
+
 }
 
 render();
