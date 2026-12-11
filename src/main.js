@@ -80,3 +80,26 @@ $$('[data-scroll-to]').forEach((a) =>
   })
 );
 
+/* =========================================================
+   5. TEXT SCRAMBLE (HUD style)
+   ========================================================= */
+function scramble(el, to, duration = 900) {
+  const chars = '!<>-_\\/[]{}=+*^?#01';
+  const from = el.textContent;
+  const len = Math.max(from.length, to.length);
+  const obj = { p: 0 };
+  animate(obj, {
+    p: 1,
+    duration,
+    ease: 'outQuad',
+    onUpdate: () => {
+      const revealed = Math.floor(obj.p * len);
+      const visible = Math.round(from.length + (to.length - from.length) * obj.p);
+      let out = '';
+      for (let i = 0; i < visible; i++) out += i < revealed ? to[i] || '' : to[i] === ' ' ? ' ' : chars[(Math.random() * chars.length) | 0];
+      el.textContent = out;
+    },
+    onComplete: () => (el.textContent = to),
+  });
+}
+
