@@ -117,3 +117,41 @@ function startRoles() {
   roleTimer = setInterval(() => { i = (i + 1) % words().length; scramble(el, words()[i]); }, 2800);
 }
 
+/* ---------- the reticle that locks onto the 3D ball ---------- */
+function buildReticle() {
+  const svg = $('.hero-reticle');
+  const pt = (r, deg) => { const a = ((deg - 90) * Math.PI) / 180; return [(Math.cos(a) * r).toFixed(1), (Math.sin(a) * r).toFixed(1)]; };
+  const arc = (r, a0, a1) => { const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; };
+  let ticks = '';
+  for (let i = 0; i < 120; i++) {
+    const major = i % 10 === 0;
+    const [x1, y1] = pt(major ? 262 : 268, i * 3), [x2, y2] = pt(278, i * 3);
+    ticks += `<line class="tk${major ? ' major' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`;
+  }
+  const brackets = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+    .map(([sx, sy]) => `<path class="rt-gold" d="M${sx * 206},${sy * 188} L${sx * 206},${sy * 206} L${sx * 188},${sy * 206}" stroke-width="1.4" />`).join('');
+  svg.innerHTML = `
+    <circle class="rt-dim rt-draw" r="296" stroke-width="1" />
+    <g class="rt-dim" stroke-width="1">
+      <line class="rt-draw" x1="-300" y1="0" x2="-222" y2="0" /><line class="rt-draw" x1="300" y1="0" x2="222" y2="0" />
+      <line class="rt-draw" x1="0" y1="-300" x2="0" y2="-222" /><line class="rt-draw" x1="0" y1="300" x2="0" y2="222" />
+    </g>
+    <g class="rt-ticks" stroke-width="1.2">${ticks}</g>
+    <g class="rt-ring-a"><circle class="rt-dim" r="246" stroke-width="1" stroke-dasharray="2 7" /></g>
+    <g class="rt-ring-b">
+      <path class="rt-gold rt-draw" d="${arc(232, 20, 62)}" stroke-width="1.4" />
+      <path class="rt-gold rt-draw" d="${arc(232, 200, 242)}" stroke-width="1.4" />
+      <path class="rt-dim rt-draw" d="${arc(232, 110, 160)}" stroke-width="1" />
+      <path class="rt-dim rt-draw" d="${arc(232, 290, 340)}" stroke-width="1" />
+    </g>
+    <g class="rt-orbit"><path class="rt-lock" d="M0,-252 L-6,-262 L6,-262 Z" /></g>
+    <g class="rt-brackets">${brackets}</g>
+    <g class="rt-aim" stroke-width="1.2">
+      <circle r="9" /><line x1="-18" y1="0" x2="-12" y2="0" /><line x1="18" y1="0" x2="12" y2="0" />
+      <line x1="0" y1="-18" x2="0" y2="-12" /><line x1="0" y1="18" x2="0" y2="12" />
+    </g>`;
+  gsap.to('.rt-ring-a', { rotation: 360, svgOrigin: '0 0', duration: 60, repeat: -1, ease: 'none' });
+  gsap.to('.rt-ring-b', { rotation: -360, svgOrigin: '0 0', duration: 34, repeat: -1, ease: 'none' });
+  gsap.to('.rt-orbit', { rotation: 360, svgOrigin: '0 0', duration: 14, repeat: -1, ease: 'none' });
+}
+
