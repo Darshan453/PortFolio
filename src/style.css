@@ -95,6 +95,23 @@ main { position: relative; z-index: 2; }
 
 .hero-stage { position: relative; display: grid; grid-template-columns: minmax(230px, 290px) 1fr minmax(230px, 310px); align-items: center; gap: 2rem; }
 
+/* reticle */
+.hero-core { position: relative; justify-self: center; width: min(46vh, 34vw); aspect-ratio: 1; }
+.hero-reticle { width: 100%; height: 100%; display: block; overflow: visible; }
+.hero-reticle .rt-dim { stroke: rgba(236, 230, 218, 0.14); fill: none; }
+.hero-reticle .rt-gold { stroke: var(--accent); fill: none; }
+.hero-reticle .tk { stroke: rgba(236, 230, 218, 0.22); }
+.hero-reticle .tk.major { stroke: var(--accent); }
+.hero-reticle .rt-lock { fill: var(--accent); }
+.hero-reticle .rt-aim circle, .hero-reticle .rt-aim line { stroke: var(--accent); fill: none; }
+.rt-tag { position: absolute; color: var(--muted); font-size: 0.58rem; white-space: nowrap; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 0.45rem; }
+.rt-tag b { color: var(--fg); font-weight: 500; }
+.rt-tag::before { content: ''; width: 18px; height: 1px; background: var(--line-2); }
+.rt-a { left: -2%; top: 9%; flex-direction: row-reverse; }
+.rt-b { right: -4%; top: 15%; }
+.rt-c { left: -6%; bottom: 13%; flex-direction: row-reverse; }
+.rt-d { right: -2%; bottom: 8%; color: var(--accent); }
+
 /* player card */
 .hero-card {
   position: relative; padding: 1.25rem 1.3rem 1.1rem; border: 1px solid var(--line);
