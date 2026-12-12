@@ -21,6 +21,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+const ROLES = { field: roles.home, code: roles.away };
 const titleCase = (str) => str.toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase());
 const pad = (n, l = 2) => String(n).padStart(l, '0');
 
@@ -101,5 +102,18 @@ function scramble(el, to, duration = 900) {
     },
     onComplete: () => (el.textContent = to),
   });
+}
+
+/* =========================================================
+   6. HERO
+   ========================================================= */
+let roleTimer;
+function startRoles() {
+  clearInterval(roleTimer);
+  const el = $('.hr-word');
+  let i = 0;
+  const words = () => ROLES[document.body.dataset.mode];
+  scramble(el, words()[0]);
+  roleTimer = setInterval(() => { i = (i + 1) % words().length; scramble(el, words()[i]); }, 2800);
 }
 
