@@ -57,6 +57,8 @@ em { font-style: normal; }
 .mono em { color: var(--dim); }
 .mono b { font-weight: 500; color: var(--accent); }
 
+@media (hover: hover) and (pointer: fine) { body, a, button { cursor: none; } }
+
 /* HUD corner brackets (reusable) */
 .hud-corners { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .hud-corners i { position: absolute; width: 14px; height: 14px; border-color: var(--accent); border-style: solid; border-width: 0; opacity: 0.85; }
@@ -66,6 +68,22 @@ em { font-style: normal; }
 .hud-corners i:nth-child(4) { bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; }
 
 main { position: relative; z-index: 2; }
+
+/* ---------- cursor ---------- */
+.cursor { position: fixed; top: 0; left: 0; z-index: 300; pointer-events: none; }
+.cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; translate: -50% -50%; }
+.cursor-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+.cursor-ring {
+  width: 34px; height: 34px; border: 1px solid rgba(236, 230, 218, 0.35); border-radius: 50%;
+  display: grid; place-items: center;
+  transition: width 0.5s var(--ease), height 0.5s var(--ease), background 0.4s, border-color 0.4s, border-radius 0.5s var(--ease);
+}
+.cursor-label { font-family: var(--f-mono); font-size: 0.58rem; letter-spacing: 0.16em; color: var(--accent-ink); opacity: 0; transition: opacity 0.2s; }
+.cursor.is-hover .cursor-ring { width: 56px; height: 56px; border-color: var(--accent); border-radius: 2px; }
+.cursor.is-label .cursor-ring { width: 84px; height: 84px; background: var(--accent); border-color: var(--accent); }
+.cursor.is-label .cursor-label { opacity: 1; }
+.cursor.is-label .cursor-dot { opacity: 0; }
+@media (hover: none), (pointer: coarse) { .cursor { display: none; } }
 
 /* ---------- nav ---------- */
 .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1.1rem var(--pad); }

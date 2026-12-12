@@ -82,6 +82,32 @@ $$('[data-scroll-to]').forEach((a) =>
 );
 
 /* =========================================================
+   3. CURSOR + MAGNETIC + UI SOUND
+   ========================================================= */
+function initCursor() {
+  if (isTouch) return;
+  const cursor = $('.cursor');
+  const ring = $('.cursor-ring');
+  const dot = $('.cursor-dot');
+  const label = $('.cursor-label');
+  const rx = gsap.quickTo(ring, 'x', { duration: 0.6, ease: 'power3' });
+  const ry = gsap.quickTo(ring, 'y', { duration: 0.6, ease: 'power3' });
+  const dx = gsap.quickTo(dot, 'x', { duration: 0.1, ease: 'power3' });
+  const dy = gsap.quickTo(dot, 'y', { duration: 0.1, ease: 'power3' });
+
+  window.addEventListener('pointermove', (e) => { rx(e.clientX); ry(e.clientY); dx(e.clientX); dy(e.clientY); });
+  document.addEventListener('pointerover', (e) => {
+    const lab = e.target.closest('[data-cursor-label]');
+    const hov = e.target.closest('a, button');
+    cursor.classList.toggle('is-label', !!lab);
+    cursor.classList.toggle('is-hover', !!hov && !lab);
+    if (lab) label.textContent = lab.dataset.cursorLabel;
+  });
+  document.addEventListener('pointerdown', () => gsap.to(ring, { scale: 0.8, duration: 0.2 }));
+  document.addEventListener('pointerup', () => gsap.to(ring, { scale: 1, duration: 0.5, ease: 'back.out(3)' }));
+}
+
+/* =========================================================
    5. TEXT SCRAMBLE (HUD style)
    ========================================================= */
 function scramble(el, to, duration = 900) {
@@ -168,3 +194,18 @@ function fitName() {
   if (w) el.style.fontSize = `${(100 * target) / w}px`;
 }
 
+/* =========================================================
+   BOOT
+   ========================================================= */
+async function boot() {
+  initCursor();
+
+
+  // creation order = page order (pins push everything after them)
+  ScrollTrigger.sort();
+
+}
+
+window.scrollTo(0, 0);
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+boot();
