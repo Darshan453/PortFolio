@@ -155,3 +155,16 @@ function buildReticle() {
   gsap.to('.rt-orbit', { rotation: 360, svgOrigin: '0 0', duration: 14, repeat: -1, ease: 'none' });
 }
 
+/* full-bleed name: font-size that makes it exactly the content width */
+function fitName() {
+  const el = $('.ht-first');
+  const hero = $('.hero');
+  const cs = getComputedStyle(hero);
+  const target = hero.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+  el.style.fontSize = '100px';
+  const range = document.createRange(); // measure the glyphs, not the (stretched) block
+  range.selectNodeContents(el);
+  const w = range.getBoundingClientRect().width;
+  if (w) el.style.fontSize = `${(100 * target) / w}px`;
+}
+
