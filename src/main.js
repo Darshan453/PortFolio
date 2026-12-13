@@ -14,6 +14,7 @@ import Lenis from 'lenis';
 import { animate, createDraggable, createDrawable, stagger } from 'animejs';
 
 import { profile, playerCard, roles, manifesto, socials, ticker, arenas, stats, score, playbook, projects, timeline } from './data.js';
+import { createScene } from './scene.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -122,6 +123,11 @@ function initMagnetic() {
 }
 
 /* =========================================================
+   4. 3D SCENE + per-section states
+   ========================================================= */
+let scene;
+let homeLock = null; // ball position measured from the hero reticle
+/* =========================================================
    5. TEXT SCRAMBLE (HUD style)
    ========================================================= */
 function scramble(el, to, duration = 900) {
@@ -214,6 +220,7 @@ function fitName() {
 async function boot() {
   initCursor();
 
+  try { scene = createScene($('#webgl')); } catch (err) { console.warn('WebGL unavailable', err); }
 
   // creation order = page order (pins push everything after them)
   initMagnetic();

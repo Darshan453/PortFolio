@@ -68,6 +68,7 @@ em { font-style: normal; }
 .hud-corners i:nth-child(4) { bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; }
 
 /* ---------- background layers ---------- */
+#webgl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
 .vignette {
   position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background:

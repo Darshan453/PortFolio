@@ -115,3 +115,148 @@ function ballPoints(n) {
   return out;
 }
 
+
+/* ---------- scene ---------- */
+
+export function createScene(canvas) {
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
+  const COUNT = isMobile ? 9000 : 18000;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 9);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(ballPoints(COUNT), 3));
+  const rand = new Float32Array(COUNT), scales = new Float32Array(COUNT);
+  for (let i = 0; i < COUNT; i++) { rand[i] = Math.random(); scales[i] = 0.5 + Math.random() ** 3 * 1.8; }
+  geo.setAttribute('aRand', new THREE.BufferAttribute(rand, 1));
+  geo.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
+
+  const uniforms = {
+    uTime: { value: 0 },
+    uT: { value: 0 },
+    uSize: { value: isMobile ? 30 : 36 },
+    uPixelRatio: { value: renderer.getPixelRatio() },
+    uBurst: { value: 0 },
+    uMouse: { value: new THREE.Vector2(9, 9) },
+    uAspect: { value: window.innerWidth / window.innerHeight },
+    uColor: { value: new THREE.Color('#d4af6a') },
+    uAlpha: { value: 0 },
+  };
+
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: vertex,
+    fragmentShader: fragment,
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+
+  const group = new THREE.Group();
+  const points = new THREE.Points(geo, mat);
+  group.add(points);
+  scene.add(group);
+
+  /* background dust / stadium lights */
+  const dustN = isMobile ? 300 : 700;
+  const dustGeo = new THREE.BufferGeometry();
+  const dp = new Float32Array(dustN * 3);
+  for (let i = 0; i < dustN; i++) dp.set([(Math.random() - 0.5) * 30, (Math.random() - 0.5) * 18, -Math.random() * 14 - 2], i * 3);
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+    size: 0.035, color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending,
+  }));
+  scene.add(dust);
+
+  /* state driven from the outside (GSAP) */
+  const state = { t: 0, x: 0, y: 0, oy: 0, rotX: 0.25, rotZ: 0, scale: 1, alpha: 0, spin: 1 }; // oy = scroll offset
+  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+
+  window.addEventListener('pointermove', (e) => {
+    mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  });
+  window.addEventListener('pointerleave', () => { mouse.x = 9; mouse.y = 9; });
+
+  const onResize = () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    uniforms.uAspect.value = w / h;
+  };
+  window.addEventListener('resize', onResize);
+
+  // compile shaders up-front so the first animated frame doesn't stall
+  renderer.compile(scene, camera);
+  renderer.render(scene, camera);
+
+  let last = performance.now();
+  let elapsed = 0;
+  let ang = 0;
+  let running = true;
+
+  function tick() {
+    if (!running) return;
+    const now = performance.now();
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    elapsed += dt;
+    const time = elapsed;
+    uniforms.uTime.value = time;
+    uniforms.uT.value = state.t;
+    uniforms.uAlpha.value = state.alpha;
+
+    // smooth mouse
+    mouse.sx += (mouse.x - mouse.sx) * 0.08;
+    mouse.sy += (mouse.y - mouse.sy) * 0.08;
+    uniforms.uMouse.value.set(mouse.sx, mouse.sy);
+
+    // spin: when spin is low, settle back to front-facing (keeps </> readable)
+    if (state.spin < 0.5) {
+      const target = Math.round(ang / (Math.PI * 2)) * Math.PI * 2;
+      ang += (target - ang) * (1 - Math.exp(-dt * 3.5));
+    } else {
+      ang += dt * 0.22 * state.spin;
+    }
+
+    const mx = Math.abs(mouse.sx) > 2 ? 0 : mouse.sx;
+    const my = Math.abs(mouse.sy) > 2 ? 0 : mouse.sy;
+    group.rotation.y = ang + mx * 0.35;
+    group.rotation.x = state.rotX - my * 0.2;
+    group.rotation.z = state.rotZ;
+    group.position.set(state.x, state.y + state.oy, 0);
+    group.scale.setScalar(state.scale);
+
+    dust.rotation.y = time * 0.01;
+    dust.position.x = -mx * 0.4;
+    dust.position.y = -my * 0.25;
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) running = false;
+    else if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
+  });
+
+  // map screen pixels to the z = 0 plane, so DOM elements can line up with the ball
+  const visH = () => 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const screenToWorld = (px, py) => {
+    const vh = visH(), vw = vh * camera.aspect;
+    return [(px / window.innerWidth - 0.5) * vw, -(py / window.innerHeight - 0.5) * vh];
+  };
+  const pxToWorld = (px) => (px / window.innerHeight) * visH();
+  const BALL_RADIUS = 2.1;
+
+  return { state, uniforms, isMobile, screenToWorld, pxToWorld, BALL_RADIUS };
+}
