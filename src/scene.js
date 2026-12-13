@@ -82,3 +82,36 @@ const fragment = /* glsl */ `
   }
 `;
 
+/* ---------- shape generators ---------- */
+
+function ballPoints(n) {
+  const out = new Float32Array(n * 3);
+  const R = 2.1;
+  const seamCount = Math.floor(n * 0.22);
+  for (let i = 0; i < n; i++) {
+    let x, y, z;
+    if (i < seamCount) {
+      // tennis-ball style seam curve
+      const t = (i / seamCount) * Math.PI * 2;
+      const a = 0.75, b = 0.25, c = 2 * Math.sqrt(a * b);
+      x = a * Math.cos(t) + b * Math.cos(3 * t);
+      y = a * Math.sin(t) - b * Math.sin(3 * t);
+      z = c * Math.sin(2 * t);
+      const len = Math.hypot(x, y, z);
+      const r = R * (1.0 + (Math.random() - 0.5) * 0.03);
+      x = (x / len) * r; y = (y / len) * r; z = (z / len) * r;
+    } else {
+      // fibonacci sphere
+      const k = i - seamCount, m = n - seamCount;
+      const phi = Math.acos(1 - (2 * (k + 0.5)) / m);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * k;
+      const r = R * (1 + (Math.random() - 0.5) * 0.02);
+      x = r * Math.cos(theta) * Math.sin(phi);
+      y = r * Math.sin(theta) * Math.sin(phi);
+      z = r * Math.cos(phi);
+    }
+    out.set([x, y, z], i * 3);
+  }
+  return out;
+}
+
