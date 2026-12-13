@@ -115,6 +115,49 @@ function ballPoints(n) {
   return out;
 }
 
+function trackPoints(n) {
+  // running track (stadium shape) with a pitch in the middle, in the XZ plane
+  const out = new Float32Array(n * 3);
+  const lanes = 7;
+  const L = 2.6; // half straight length
+  const stadium = (r, u) => {
+    const straight = 2 * L, arc = Math.PI * r;
+    const per = 2 * straight + 2 * arc;
+    let s = u * per;
+    if (s < straight) return [-L + s, r];
+    s -= straight;
+    if (s < arc) { const a = Math.PI / 2 - s / r; return [L + Math.cos(a) * r, Math.sin(a) * r]; }
+    s -= arc;
+    if (s < straight) return [L - s, -r];
+    s -= straight;
+    const a = -Math.PI / 2 - s / r;
+    return [-L + Math.cos(a) * r, Math.sin(a) * r];
+  };
+  const trackN = Math.floor(n * 0.78);
+  for (let i = 0; i < n; i++) {
+    let x, z, y = (Math.random() - 0.5) * 0.04;
+    if (i < trackN) {
+      const lane = i % (lanes + 1);
+      const r = 1.25 + lane * 0.16;
+      [x, z] = stadium(r, Math.random());
+    } else {
+      // pitch markings inside the track
+      const k = Math.random();
+      if (k < 0.6) { // outline
+        const u = Math.random() * 4;
+        const w = 2.9, h = 1.0;
+        if (u < 1) { x = -w + u * 2 * w; z = h; }
+        else if (u < 2) { x = -w + (u - 1) * 2 * w; z = -h; }
+        else if (u < 3) { x = -w; z = -h + (u - 2) * 2 * h; }
+        else { x = w; z = -h + (u - 3) * 2 * h; }
+      } else if (k < 0.8) { x = 0; z = (Math.random() * 2 - 1) * 1.0; }
+      else { const a = Math.random() * Math.PI * 2; x = Math.cos(a) * 0.5; z = Math.sin(a) * 0.5; }
+    }
+    out.set([x, y, z], i * 3);
+  }
+  return out;
+}
+
 
 /* ---------- scene ---------- */
 
@@ -133,6 +176,7 @@ export function createScene(canvas) {
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(ballPoints(COUNT), 3));
+  geo.setAttribute('aTrack', new THREE.BufferAttribute(trackPoints(COUNT), 3));
   const rand = new Float32Array(COUNT), scales = new Float32Array(COUNT);
   for (let i = 0; i < COUNT; i++) { rand[i] = Math.random(); scales[i] = 0.5 + Math.random() ** 3 * 1.8; }
   geo.setAttribute('aRand', new THREE.BufferAttribute(rand, 1));
