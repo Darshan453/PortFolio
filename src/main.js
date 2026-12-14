@@ -220,6 +220,9 @@ function fitName() {
 async function boot() {
   initCursor();
 
+  // fonts must be ready before the </> glyph is rasterised for the particles
+  try { await Promise.race([document.fonts.load('700 230px "JetBrains Mono"'), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+  try { await Promise.race([document.fonts.load('400 100px Michroma'), new Promise((r) => setTimeout(r, 2500))]); } catch {}
   try { scene = createScene($('#webgl')); } catch (err) { console.warn('WebGL unavailable', err); }
 
   // creation order = page order (pins push everything after them)

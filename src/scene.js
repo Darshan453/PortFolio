@@ -158,6 +158,36 @@ function trackPoints(n) {
   return out;
 }
 
+function glyphPoints(n, text = '</>') {
+  const c = document.createElement('canvas');
+  const W = 600, H = 260;
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 230px "JetBrains Mono", monospace';
+  ctx.fillText(text, W / 2, H / 2 + 8);
+  const data = ctx.getImageData(0, 0, W, H).data;
+  const pts = [];
+  for (let y = 0; y < H; y += 2) {
+    for (let x = 0; x < W; x += 2) {
+      if (data[(y * W + x) * 4 + 3] > 128) pts.push([x, y]);
+    }
+  }
+  const out = new Float32Array(n * 3);
+  const scale = 5.6 / W;
+  for (let i = 0; i < n; i++) {
+    const [px, py] = pts.length ? pts[(Math.random() * pts.length) | 0] : [W / 2, H / 2];
+    out.set([
+      (px - W / 2) * scale + (Math.random() - 0.5) * 0.02,
+      -(py - H / 2) * scale + (Math.random() - 0.5) * 0.02,
+      (Math.random() - 0.5) * 0.45,
+    ], i * 3);
+  }
+  return out;
+}
+
 
 /* ---------- scene ---------- */
 
@@ -177,6 +207,7 @@ export function createScene(canvas) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(ballPoints(COUNT), 3));
   geo.setAttribute('aTrack', new THREE.BufferAttribute(trackPoints(COUNT), 3));
+  geo.setAttribute('aCode', new THREE.BufferAttribute(glyphPoints(COUNT), 3));
   const rand = new Float32Array(COUNT), scales = new Float32Array(COUNT);
   for (let i = 0; i < COUNT; i++) { rand[i] = Math.random(); scales[i] = 0.5 + Math.random() ** 3 * 1.8; }
   geo.setAttribute('aRand', new THREE.BufferAttribute(rand, 1));
