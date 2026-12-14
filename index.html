@@ -9,6 +9,50 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050505'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23d4af6a' stroke-width='2'/%3E%3Ctext x='32' y='38' font-family='Arial' font-size='16' font-weight='700' fill='%23d4af6a' text-anchor='middle'%3EDK%3C/text%3E%3C/svg%3E" />
   </head>
   <body data-mode="field" class="is-loading">
+    <!-- ============ PRELOADER: stadium HUD → enter gate → football smashes the glass ============ -->
+    <div class="preloader">
+      <div class="pane">
+        <div class="glass-face">
+          <div class="hud-corners"><i></i><i></i><i></i><i></i></div>
+          <div class="gf-top mono">
+            <span>DK—<b data-year></b> <em>//</em> MATCHDAY ACCESS</span>
+            <span class="gf-sys">SYS <b class="pl-sys">BOOT</b></span>
+            <span>GATE <b data-jersey></b></span>
+          </div>
+
+          <div class="gf-stage">
+            <div class="stadium"></div>
+            <div class="gf-readout mono">
+              <span class="gf-count"><i>[</i><span class="pl-pct">000</span><i>]</i></span>
+              <span class="gf-status"><span class="pl-call">FILLING THE STANDS</span> · <span class="pl-seats">0</span> SEATS</span>
+            </div>
+            <div class="gate" aria-hidden="true">
+              <button class="gate-btn" data-sound="1" type="button">
+                <span class="gb-corners"><i></i><i></i><i></i><i></i></span>
+                <span class="gb-fill"></span>
+                <span class="gb-text">Enter the stadium</span>
+              </button>
+              <span class="gate-note mono">Better with sound on <em>·</em> <button class="gate-mute" data-sound="0" type="button">enter muted</button></span>
+            </div>
+          </div>
+
+          <div class="gf-bottom mono">
+            <span data-name></span>
+            <span>COMPUTER SCIENCE · PORTFOLIO</span>
+            <span>LOCAL <b class="pl-clock">--:--:--</b></span>
+          </div>
+          <div class="glass-sheen"></div>
+        </div>
+        <svg class="cracks" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="shards"></div>
+      <div class="impact-flash"></div>
+      <div class="pl-ball">
+        <div class="ball-spin"></div>
+        <div class="ball-shade"></div>
+      </div>
+    </div>
+
     <!-- ============ CURSOR / BACKGROUND ============ -->
     <div class="cursor" aria-hidden="true">
       <div class="cursor-ring"><span class="cursor-label"></span></div>
