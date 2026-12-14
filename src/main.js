@@ -252,6 +252,68 @@ function fitName() {
   if (w) el.style.fontSize = `${(100 * target) / w}px`;
 }
 
+function initHero() {
+  buildReticle();
+  fitName();
+  window.addEventListener('resize', () => {
+    fitName();
+    measureHome();
+    if (scene && window.scrollY < window.innerHeight * 0.5) sceneTo('home', 0.8);
+  });
+
+  // live readouts: spin, velocity (scroll + pointer), tracking coords
+  const spinEl = $('.rt-spin'), velEl = $('.rt-vel'), xyEl = $('.rt-xy');
+  const aim = $('.rt-aim');
+  const core = $('.hero-core');
+  let mx = 0, my = 0, speed = 0, lastX = 0, lastY = 0, scrollV = 0;
+  window.addEventListener('pointermove', (e) => {
+    speed += Math.hypot(e.clientX - lastX, e.clientY - lastY) * 0.02;
+    lastX = e.clientX; lastY = e.clientY;
+    const r = core.getBoundingClientRect();
+    mx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2)));
+    my = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2)));
+  });
+  lenis.on('scroll', ({ velocity }) => (scrollV = Math.abs(velocity)));
+  const aimX = gsap.quickTo(aim, 'x', { duration: 0.8, ease: 'power3' });
+  const aimY = gsap.quickTo(aim, 'y', { duration: 0.8, ease: 'power3' });
+  let acc = 0, vel = 0;
+  gsap.ticker.add((t, dtMs) => {
+    if (window.scrollY > window.innerHeight * 1.2) return;
+    aimX(mx * 60); aimY(my * 60);
+    speed *= 0.9;
+    vel += (Math.min(140, 64 + speed * 6 + scrollV * 3) - vel) * 0.06;
+    acc += dtMs;
+    if (acc < 110) return;
+    acc = 0;
+    spinEl.textContent = String(Math.round(1180 + Math.sin(t * 0.9) * 46 + vel * 2)).padStart(4, '0');
+    velEl.textContent = String(Math.round(vel)).padStart(3, '0');
+    const f = (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
+    xyEl.textContent = `${f(mx)} / ${f(-my)}`;
+  });
+
+  // depth parallax on the pointer
+  if (!isTouch) {
+    const layers = [['.hero-card', -14, -10], ['.hero-side', -10, -8], ['.hero-reticle', 8, 6], ['.ht-first', 10, 0]];
+    const tos = layers.map(([sel, ax, ay]) => [gsap.quickTo(sel, 'x', { duration: 1.2, ease: 'power3' }), gsap.quickTo(sel, 'y', { duration: 1.2, ease: 'power3' }), ax, ay]);
+    window.addEventListener('pointermove', (e) => {
+      if (window.scrollY > window.innerHeight) return;
+      const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
+      tos.forEach(([x, y, ax, ay]) => { x(nx * ax * 2); y(ny * ay * 2); });
+    });
+    // card tilt
+    const card = $('.hero-card');
+    gsap.set(card, { transformPerspective: 900 });
+    const rx = gsap.quickTo(card, 'rotationX', { duration: 0.8, ease: 'power3' });
+    const ry = gsap.quickTo(card, 'rotationY', { duration: 0.8, ease: 'power3' });
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      ry(((e.clientX - r.left) / r.width - 0.5) * 12);
+      rx(-((e.clientY - r.top) / r.height - 0.5) * 12);
+    });
+    card.addEventListener('pointerleave', () => { rx(0); ry(0); });
+  }
+}
+
 /* =========================================================
    BOOT
    ========================================================= */
@@ -261,6 +323,7 @@ async function boot() {
   // fonts must be ready before the </> glyph is rasterised for the particles
   try { await Promise.race([document.fonts.load('700 230px "JetBrains Mono"'), new Promise((r) => setTimeout(r, 2500))]); } catch {}
   try { await Promise.race([document.fonts.load('400 100px Michroma'), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+  initHero();
   try { scene = createScene($('#webgl')); } catch (err) { console.warn('WebGL unavailable', err); }
   measureHome();
 
