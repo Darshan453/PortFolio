@@ -127,6 +127,44 @@ function initMagnetic() {
    ========================================================= */
 let scene;
 let homeLock = null; // ball position measured from the hero reticle
+function measureHome() {
+  if (!scene) return;
+  const core = $('.hero-core');
+  const r = core.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + window.scrollY + r.height / 2;
+  const [x, y] = scene.screenToWorld(cx, cy);
+  homeLock = { x, y, scale: scene.pxToWorld(core.offsetWidth * 0.35) / scene.BALL_RADIUS };
+}
+const sceneStates = (m) => ({
+  home:      { t: 0, x: homeLock?.x ?? 0, y: homeLock?.y ?? 0.4, rotX: 0.25, rotZ: 0, scale: homeLock?.scale ?? 0.8, alpha: 0.95, spin: 1 },
+  manifesto: { t: 0, x: 0, y: 0, rotX: 0.4, rotZ: 0, scale: m ? 0.85 : 1.65, alpha: 0.22, spin: 0.6 },
+  about:     { t: 1, x: 0, y: -0.4, rotX: 0.95, rotZ: 0, scale: m ? 0.65 : 1.15, alpha: 0.45, spin: 1 },
+  stats:     { t: 1, x: 0, y: 0, rotX: 1.25, rotZ: 0, scale: m ? 0.8 : 1.5, alpha: 0.26, spin: 1 },
+  skills:    { t: 2, x: m ? 0 : 1.9, y: m ? 0 : -0.1, rotX: 0, rotZ: 0, scale: m ? 0.5 : 1.05, alpha: m ? 0.35 : 0.6, spin: 0 },
+  work:      { t: 2, x: 0, y: 0.2, rotX: 0, rotZ: 0, scale: m ? 0.7 : 1.7, alpha: 0.12, spin: 0 },
+  career:    { t: 3, x: 0, y: 0, rotX: 0, rotZ: Math.PI / 2, scale: m ? 0.8 : 1.15, alpha: 0.34, spin: 1 },
+  contact:   { t: 4, x: 0, y: 0.35, rotX: 0.25, rotZ: 0, scale: m ? 0.75 : 1.3, alpha: 0.55, spin: 1 },
+});
+
+function sceneTo(name, dur = 2.2) {
+  if (!scene) return;
+  const s = sceneStates(scene.isMobile)[name];
+  gsap.to(scene.state, { ...s, duration: dur, ease: 'power3.inOut', overwrite: 'auto' });
+}
+
+function initSceneTriggers() {
+  ['manifesto', 'about', 'stats', 'skills', 'work', 'career', 'contact'].forEach((id, i, arr) => {
+    ScrollTrigger.create({
+      trigger: `#${id}`,
+      start: 'top 60%',
+      end: 'bottom 60%',
+      onEnter: () => sceneTo(id),
+      onEnterBack: () => sceneTo(id),
+      onLeaveBack: () => sceneTo(i === 0 ? 'home' : arr[i - 1]),
+    });
+  });
+}
+
 /* =========================================================
    5. TEXT SCRAMBLE (HUD style)
    ========================================================= */
@@ -224,8 +262,10 @@ async function boot() {
   try { await Promise.race([document.fonts.load('700 230px "JetBrains Mono"'), new Promise((r) => setTimeout(r, 2500))]); } catch {}
   try { await Promise.race([document.fonts.load('400 100px Michroma'), new Promise((r) => setTimeout(r, 2500))]); } catch {}
   try { scene = createScene($('#webgl')); } catch (err) { console.warn('WebGL unavailable', err); }
+  measureHome();
 
   // creation order = page order (pins push everything after them)
+  initSceneTriggers();
   initMagnetic();
   ScrollTrigger.sort();
 
