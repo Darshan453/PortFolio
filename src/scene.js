@@ -188,6 +188,33 @@ function glyphPoints(n, text = '</>') {
   return out;
 }
 
+function helixPoints(n) {
+  const out = new Float32Array(n * 3);
+  const len = 7.0, R = 1.05, turns = 2.6;
+  const rungs = 26;
+  for (let i = 0; i < n; i++) {
+    let x, y, z;
+    const u = Math.random();
+    if (u < 0.72) {
+      const s = Math.random();
+      const strand = Math.random() < 0.5 ? 0 : Math.PI;
+      const a = s * turns * Math.PI * 2 + strand;
+      x = (s - 0.5) * len;
+      y = Math.cos(a) * R + (Math.random() - 0.5) * 0.06;
+      z = Math.sin(a) * R + (Math.random() - 0.5) * 0.06;
+    } else {
+      const r = Math.floor(Math.random() * rungs);
+      const s = (r + 0.5) / rungs;
+      const a = s * turns * Math.PI * 2;
+      const k = Math.random() * 2 - 1;
+      x = (s - 0.5) * len;
+      y = Math.cos(a) * R * k;
+      z = Math.sin(a) * R * k;
+    }
+    out.set([x, y, z], i * 3);
+  }
+  return out;
+}
 
 /* ---------- scene ---------- */
 
@@ -208,6 +235,7 @@ export function createScene(canvas) {
   geo.setAttribute('position', new THREE.BufferAttribute(ballPoints(COUNT), 3));
   geo.setAttribute('aTrack', new THREE.BufferAttribute(trackPoints(COUNT), 3));
   geo.setAttribute('aCode', new THREE.BufferAttribute(glyphPoints(COUNT), 3));
+  geo.setAttribute('aHelix', new THREE.BufferAttribute(helixPoints(COUNT), 3));
   const rand = new Float32Array(COUNT), scales = new Float32Array(COUNT);
   for (let i = 0; i < COUNT; i++) { rand[i] = Math.random(); scales[i] = 0.5 + Math.random() ** 3 * 1.8; }
   geo.setAttribute('aRand', new THREE.BufferAttribute(rand, 1));
