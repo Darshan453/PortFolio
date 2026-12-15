@@ -10,6 +10,46 @@ import { animate, createDrawable, stagger } from 'animejs';
 const NS = 'http://www.w3.org/2000/svg';
 const rand = (a, b) => a + Math.random() * (b - a);
 
+/* ---------- football (classic black & white panels) ---------- */
+function footballSVG() {
+  const pent = (cx, cy, r, rot) =>
+    Array.from({ length: 5 }, (_, k) => {
+      const a = rot + (k * Math.PI * 2) / 5;
+      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    });
+  const pts = (arr) => arr.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' ');
+
+  const centre = pent(0, 0, 13, -Math.PI / 2);
+  let seams = '';
+  let patches = `<polygon points="${pts(centre)}" />`;
+  const outer = [];
+  centre.forEach(([x, y], k) => {
+    const a = -Math.PI / 2 + (k * Math.PI * 2) / 5;
+    const ex = Math.cos(a) * 27, ey = Math.sin(a) * 27;
+    seams += `<line x1="${x.toFixed(2)}" y1="${y.toFixed(2)}" x2="${ex.toFixed(2)}" y2="${ey.toFixed(2)}" />`;
+    const cx = Math.cos(a) * 40, cy = Math.sin(a) * 40;
+    const p = pent(cx, cy, 13, a + Math.PI); // one vertex points back to the centre
+    outer.push(p);
+    patches += `<polygon points="${pts(p)}" />`;
+  });
+  // hexagon seams between neighbouring outer panels
+  outer.forEach((p, k) => {
+    const q = outer[(k + 1) % 5];
+    const a = p[4], b = q[1];
+    seams += `<line x1="${a[0].toFixed(2)}" y1="${a[1].toFixed(2)}" x2="${b[0].toFixed(2)}" y2="${b[1].toFixed(2)}" />`;
+  });
+
+  return `
+  <svg viewBox="-50 -50 100 100" xmlns="${NS}">
+    <defs><clipPath id="ballClip"><circle r="48" /></clipPath></defs>
+    <g clip-path="url(#ballClip)">
+      <circle r="48" fill="#f3f2ec" />
+      <g fill="#121316" stroke="#121316" stroke-width="1.2" stroke-linejoin="round">${patches}</g>
+      <g stroke="#2a2b2f" stroke-width="1.1" stroke-linecap="round">${seams}</g>
+    </g>
+  </svg>`;
+}
+
 /* =========================================================
    Stadium HUD (top-down seating bowl that fills with fans)
    Inline SVG attributes only, so it can be rasterised into
