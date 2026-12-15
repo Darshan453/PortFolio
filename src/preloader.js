@@ -159,3 +159,42 @@ function buildStadium(host) {
   }
 }
 
+/* =========================================================
+   run
+   ========================================================= */
+export function runPreloader({ reduced = false, sound, onShatter } = {}) {
+  return new Promise((resolve) => {
+    const pre = document.querySelector('.preloader');
+    const pane = pre.querySelector('.pane');
+    const face = pre.querySelector('.glass-face');
+    const pct = pre.querySelector('.pl-pct');
+    const seatsEl = pre.querySelector('.pl-seats');
+    const call = pre.querySelector('.pl-call');
+    const sys = pre.querySelector('.pl-sys');
+    const clockEl = pre.querySelector('.pl-clock');
+    const gate = pre.querySelector('.gate');
+    const ball = pre.querySelector('.pl-ball');
+    const spin = pre.querySelector('.ball-spin');
+    const flash = pre.querySelector('.impact-flash');
+    const shardBox = pre.querySelector('.shards');
+    const crackSvg = pre.querySelector('.cracks');
+    spin.innerHTML = footballSVG();
+
+    const st = buildStadium(pre.querySelector('.stadium'));
+    const trackLen = st.trackPath.getTotalLength();
+    const order = st.seats.map((_, i) => i).sort(() => Math.random() - 0.5);
+    const TOTAL_SEATS = 42180;
+
+    const clockTimer = setInterval(() => {
+      clockEl.textContent = new Date().toLocaleTimeString([], { hour12: false });
+    }, 1000);
+    clockEl.textContent = new Date().toLocaleTimeString([], { hour12: false });
+
+    // orbit scanner + intro
+    const orbitSpin = gsap.to(st.orbit, { rotation: 360, svgOrigin: '0 0', duration: 6, repeat: -1, ease: 'none' });
+    gsap.from(face.querySelectorAll('.gf-top > *, .gf-bottom > *, .gf-readout > *'), { y: 14, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.07, delay: 0.1 });
+    gsap.from('.stadium', { scale: 0.86, opacity: 0, duration: 1.6, ease: 'expo.out' });
+    gsap.from(face.querySelectorAll('.hud-corners i'), { scale: 0, duration: 1, ease: 'expo.out', stagger: 0.05 });
+
+  });
+}

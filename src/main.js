@@ -15,6 +15,7 @@ import { animate, createDraggable, createDrawable, stagger } from 'animejs';
 
 import { profile, playerCard, roles, manifesto, socials, ticker, arenas, stats, score, playbook, projects, timeline } from './data.js';
 import { createScene } from './scene.js';
+import { runPreloader } from './preloader.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -72,6 +73,7 @@ const lenis = new Lenis({ lerp: 0.075, smoothWheel: !reduced });
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((time) => lenis.raf(time * 1000));
 gsap.ticker.lagSmoothing(0);
+lenis.stop();
 
 $$('[data-scroll-to]').forEach((a) =>
   a.addEventListener('click', (e) => {
@@ -332,6 +334,14 @@ async function boot() {
   initMagnetic();
   ScrollTrigger.sort();
 
+  await runPreloader({
+    reduced,
+    onShatter: () => {
+      document.body.classList.remove('is-loading');
+      lenis.start();
+      ScrollTrigger.refresh();
+    },
+  });
 }
 
 window.scrollTo(0, 0);
