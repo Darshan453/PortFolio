@@ -159,6 +159,17 @@ function buildStadium(host) {
   }
 }
 
+async function freezeStadium(svg) {
+  // swap the live SVG for an identical <img> so the 100+ shard clones stay light
+  const xml = new XMLSerializer().serializeToString(svg);
+  const img = new Image();
+  img.className = 'stadium-img';
+  img.alt = '';
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
+  try { await img.decode(); } catch { /* fall back to the live svg */ return; }
+  svg.replaceWith(img);
+}
+
 /* =========================================================
    run
    ========================================================= */
@@ -250,6 +261,39 @@ export function runPreloader({ reduced = false, sound, onShatter } = {}) {
       },
       onComplete: showGate,
     });
+
+    /* ---------- the gate: enter with / without sound ---------- */
+    function showGate() {
+      gate.setAttribute('aria-hidden', 'false');
+      gate.classList.add('is-open');
+      gsap.fromTo(gate.querySelector('.gate-btn'), { clipPath: 'inset(0 50% 0 50%)', opacity: 0 }, { clipPath: 'inset(0 0% 0 0%)', opacity: 1, duration: 1.1, ease: 'expo.inOut' });
+      gsap.fromTo(gate.querySelector('.gate-note'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.8, delay: 0.5, ease: 'expo.out' });
+      gsap.to('.gf-readout', { y: -12, opacity: 0, duration: 0.6, ease: 'power2.in' });
+
+      const choose = (withSound) => {
+        if (gate.dataset.used) return;
+        gate.dataset.used = '1';
+        window.removeEventListener('keydown', onKey);
+        sound?.set(withSound);
+        sound?.whistle();
+        call.textContent = 'KICK-OFF';
+        gsap.to(gate, { opacity: 0, y: 10, duration: 0.45, ease: 'power2.in', onComplete: () => (gate.style.visibility = 'hidden') });
+        orbitSpin.pause();
+        freezeStadium(st.svg).then(() => {
+          if (reduced) {
+            gsap.to(pre, { opacity: 0, duration: 0.7, onComplete: () => pre.remove() });
+            sound?.crowd(3);
+            finish();
+          } else {
+            gsap.delayedCall(0.35, kickOff);
+          }
+        });
+      };
+      const onKey = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(true); } };
+      window.addEventListener('keydown', onKey);
+      gate.querySelector('.gate-btn').addEventListener('click', () => choose(true));
+      gate.querySelector('.gate-mute').addEventListener('click', () => choose(false));
+    }
 
   });
 }
