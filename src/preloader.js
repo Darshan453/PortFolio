@@ -1,0 +1,121 @@
+import gsap from 'gsap';
+import { animate, createDrawable, stagger } from 'animejs';
+
+/* =========================================================
+   PRELOADER — loading on a pane of glass, then a football is
+   kicked from the far end of the stadium, smashes the glass
+   and the site is revealed behind the falling shards.
+   ========================================================= */
+
+const NS = 'http://www.w3.org/2000/svg';
+const rand = (a, b) => a + Math.random() * (b - a);
+
+/* =========================================================
+   Stadium HUD (top-down seating bowl that fills with fans)
+   Inline SVG attributes only, so it can be rasterised into
+   an <img> right before the glass breaks (cheap to clone).
+   ========================================================= */
+const GOLD = '#d4af6a';
+const IVORY = '#ece6da';
+
+function superPt(a, b, t, n = 4) {
+  const c = Math.cos(t), s = Math.sin(t);
+  return [a * Math.sign(c) * Math.abs(c) ** (2 / n), b * Math.sign(s) * Math.abs(s) ** (2 / n)];
+}
+function superPath(a, b, steps = 160, start = -Math.PI / 2) {
+  let d = '';
+  for (let i = 0; i <= steps; i++) {
+    const [x, y] = superPt(a, b, start + (i / steps) * Math.PI * 2);
+    d += `${i ? 'L' : 'M'}${x.toFixed(2)},${y.toFixed(2)}`;
+  }
+  return d;
+}
+
+function buildStadium(host) {
+  let s = '';
+  // blueprint crosshair
+  s += `<g stroke="${IVORY}" stroke-opacity="0.07" stroke-width="1">
+          <line x1="-298" y1="0" x2="298" y2="0"/><line x1="0" y1="-298" x2="0" y2="298"/>
+          <circle r="284" fill="none"/><circle r="236" fill="none" stroke-dasharray="2 6"/>
+        </g>`;
+  // gauge ticks
+  const N_TICKS = 144;
+  let ticks = '';
+  for (let i = 0; i < N_TICKS; i++) {
+    const a = -Math.PI / 2 + (i / N_TICKS) * Math.PI * 2;
+    const major = i % 12 === 0;
+    const r1 = 289, r2 = major ? 299 : 294;
+    ticks += `<line class="tk" x1="${(Math.cos(a) * r1).toFixed(1)}" y1="${(Math.sin(a) * r1).toFixed(1)}" x2="${(Math.cos(a) * r2).toFixed(1)}" y2="${(Math.sin(a) * r2).toFixed(1)}" stroke="#3a362e" stroke-width="${major ? 1.6 : 1}"/>`;
+  }
+  s += `<g>${ticks}</g>`;
+  // orbiting scanner arc
+  s += `<g class="orbit"><path d="${arc(276, -100, -60)}" fill="none" stroke="${GOLD}" stroke-width="1.2" stroke-opacity="0.7"/>
+         <circle cx="${(Math.cos((-60 * Math.PI) / 180) * 276).toFixed(1)}" cy="${(Math.sin((-60 * Math.PI) / 180) * 276).toFixed(1)}" r="2.4" fill="${GOLD}"/></g>`;
+
+  // floodlights (4 towers) + beams
+  const lights = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([sx, sy]) => [sx * 186, sy * 186]);
+  s += lights.map(([x, y], i) => `
+    <g class="fl" data-i="${i}" opacity="0.25">
+      <polygon class="beam" points="${x},${y} ${(x * 0.12 - 40 * Math.sign(y)).toFixed(0)},${(y * 0.25).toFixed(0)} ${(x * 0.25).toFixed(0)},${(y * 0.12 + 40 * Math.sign(x)).toFixed(0)}" fill="${GOLD}" fill-opacity="0"/>
+      <circle cx="${x}" cy="${y}" r="24" fill="${GOLD}" fill-opacity="0.06"/>
+      <circle cx="${x}" cy="${y}" r="11" fill="${GOLD}" fill-opacity="0.14"/>
+      <rect x="${x - 6}" y="${y - 6}" width="12" height="12" fill="none" stroke="${IVORY}" stroke-opacity="0.6"/>
+      <rect class="core" x="${x - 3}" y="${y - 3}" width="6" height="6" fill="#3a362e"/>
+    </g>`).join('');
+
+  // seating tiers
+  const seats = [];
+  let seatSvg = '';
+  for (let k = 0; k < 4; k++) {
+    const ai = 108 + k * 29, bi = 74 + k * 29, depth = 23;
+    const count = 30 + k * 8;
+    for (let j = 0; j < count; j++) {
+      const t0 = -Math.PI / 2 + (j / count) * Math.PI * 2;
+      const t1 = t0 + (Math.PI * 2 / count) * 0.86;
+      const pts = [];
+      for (let q = 0; q <= 5; q++) pts.push(superPt(ai, bi, t0 + ((t1 - t0) * q) / 5));
+      for (let q = 5; q >= 0; q--) pts.push(superPt(ai + depth, bi + depth, t0 + ((t1 - t0) * q) / 5));
+      seatSvg += `<polygon class="seat" points="${pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ')}" fill="#0e0d0b" stroke="${IVORY}" stroke-opacity="0.16" stroke-width="0.8"/>`;
+      seats.push(1);
+    }
+  }
+  s += `<g>${seatSvg}</g>`;
+
+  // running track that fills with progress + ball at its head
+  const trackD = superPath(96, 62);
+  s += `<path d="${trackD}" fill="none" stroke="${IVORY}" stroke-opacity="0.12" stroke-width="5"/>
+        <path class="trk" d="${trackD}" fill="none" stroke="${GOLD}" stroke-width="2" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1"/>
+        <circle class="head-glow" r="11" fill="${GOLD}" fill-opacity="0.22" cx="0" cy="-62"/>
+        <circle class="head" r="3.6" fill="${IVORY}" cx="0" cy="-62"/>`;
+
+  // the pitch
+  s += `<g stroke="${IVORY}" stroke-opacity="0.42" stroke-width="0.9" fill="none">
+          <rect x="-72" y="-46" width="144" height="92" fill="${GOLD}" fill-opacity="0.025"/>
+          <line x1="0" y1="-46" x2="0" y2="46"/>
+          <circle r="12"/><circle r="1.4" fill="${IVORY}"/>
+          <rect x="-72" y="-22" width="18" height="44"/><rect x="54" y="-22" width="18" height="44"/>
+          <rect x="-72" y="-10" width="7" height="20"/><rect x="65" y="-10" width="7" height="20"/>
+        </g>
+        <text x="0" y="4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="10" letter-spacing="3" fill="${GOLD}" fill-opacity="0.9">DK</text>`;
+
+  host.innerHTML = `<svg class="stadium-svg" xmlns="http://www.w3.org/2000/svg" viewBox="-300 -300 600 600" width="600" height="600">${s}</svg>`;
+  const svg = host.querySelector('svg');
+  return {
+    svg,
+    ticks: [...svg.querySelectorAll('.tk')],
+    seats: [...svg.querySelectorAll('.seat')],
+    lights: [...svg.querySelectorAll('.fl')],
+    trk: svg.querySelector('.trk'),
+    trackPath: svg.querySelector('.trk'),
+    head: svg.querySelector('.head'),
+    headGlow: svg.querySelector('.head-glow'),
+    orbit: svg.querySelector('.orbit'),
+  };
+
+  function arc(r, a0, a1) {
+    const p = (a) => [Math.cos((a * Math.PI) / 180) * r, Math.sin((a * Math.PI) / 180) * r];
+    const [x0, y0] = p(a0), [x1, y1] = p(a1);
+    return `M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;
+  }
+}
+
