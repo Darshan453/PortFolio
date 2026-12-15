@@ -196,5 +196,60 @@ export function runPreloader({ reduced = false, sound, onShatter } = {}) {
     gsap.from('.stadium', { scale: 0.86, opacity: 0, duration: 1.6, ease: 'expo.out' });
     gsap.from(face.querySelectorAll('.hud-corners i'), { scale: 0, duration: 1, ease: 'expo.out', stagger: 0.05 });
 
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearInterval(clockTimer);
+      onShatter?.();
+      resolve();
+    };
+
+    /* ---------- loading progress ---------- */
+    let litSeats = 0, litTicks = 0, lightsOn = 0;
+    const calls = [[40, 'FLOODLIGHTS ON', 'SYNC'], [75, 'TEAMS IN THE TUNNEL', 'SYNC'], [100, 'STADIUM FULL', 'LIVE']];
+    const counter = { v: 0 };
+    animate(counter, {
+      v: 100,
+      duration: reduced ? 400 : 3400,
+      ease: 'inOutSine',
+      onUpdate: () => {
+        const v = counter.v, p = v / 100;
+        pct.textContent = String(Math.round(v)).padStart(3, '0');
+        seatsEl.textContent = Math.round(p * TOTAL_SEATS).toLocaleString();
+
+        const tTarget = Math.floor(p * st.ticks.length);
+        for (; litTicks < tTarget; litTicks++) st.ticks[litTicks].setAttribute('stroke', GOLD);
+
+        const sTarget = Math.floor(p * st.seats.length * 0.94);
+        for (; litSeats < sTarget; litSeats++) {
+          const el = st.seats[order[litSeats]];
+          const r = Math.random();
+          el.setAttribute('fill', r < 0.62 ? GOLD : r < 0.86 ? IVORY : '#5a4a2c');
+          el.setAttribute('fill-opacity', (0.35 + Math.random() * 0.55).toFixed(2));
+        }
+
+        st.trk.setAttribute('stroke-dasharray', `${p.toFixed(4)} 1`);
+        const pt = st.trackPath.getPointAtLength(p * trackLen);
+        st.head.setAttribute('cx', pt.x.toFixed(1)); st.head.setAttribute('cy', pt.y.toFixed(1));
+        st.headGlow.setAttribute('cx', pt.x.toFixed(1)); st.headGlow.setAttribute('cy', pt.y.toFixed(1));
+
+        const lTarget = Math.min(4, Math.floor(v / 25));
+        for (; lightsOn < lTarget; lightsOn++) {
+          const fl = st.lights[lightsOn];
+          fl.setAttribute('opacity', '1');
+          fl.querySelector('.core').setAttribute('fill', GOLD);
+          fl.querySelector('.beam').setAttribute('fill-opacity', '0.07');
+        }
+
+        while (calls.length && v >= calls[0][0]) {
+          const [, text, s] = calls.shift();
+          call.textContent = text;
+          sys.textContent = s;
+        }
+      },
+      onComplete: showGate,
+    });
+
   });
 }
