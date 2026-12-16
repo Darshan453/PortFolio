@@ -316,6 +316,67 @@ function initHero() {
   }
 }
 
+function heroIntro() {
+  const first = new SplitText('.ht-first', { type: 'chars', charsClass: 'char' });
+  const serif = new SplitText('.ht-serif .serif', { type: 'chars,words', charsClass: 'char' });
+  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+
+  // reticle powers up
+  tl.from('.rt-ticks .tk', { opacity: 0, duration: 0.6, stagger: { each: 0.008, from: 'start' } }, 0.1);
+  tl.add(() => animate(createDrawable($$('.hero-reticle .rt-draw')), { draw: ['0 0', '0 1'], duration: 1400, delay: stagger(60), ease: 'inOutQuart' }), 0.1);
+  tl.from('.rt-brackets path', { opacity: 0, scale: 1.6, svgOrigin: '0 0', duration: 1.4, stagger: 0.06 }, 0.4);
+  tl.from('.rt-aim, .rt-orbit, .rt-ring-a', { opacity: 0, duration: 1 }, 0.8);
+  tl.add(() => $$('.rt-tag').forEach((el, i) => gsap.from(el, { opacity: 0, x: i % 2 ? 16 : -16, duration: 1.2, delay: i * 0.1, ease: 'expo.out' })), 0.9);
+
+  // the name rises out of the floor, the serif line follows
+  tl.from(first.chars, { yPercent: 115, duration: 1.9, stagger: 0.045 }, 0.15)
+    .from(serif.chars, { yPercent: 110, opacity: 0, duration: 1.6, stagger: 0.02 }, 0.45)
+    .from('.hm-item', { yPercent: 120, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.5)
+    .from('.scroll-cue', { opacity: 0, y: 16, duration: 1.2 }, 0.9);
+
+  // player card: wipe in, ratings count up
+  tl.fromTo('.hero-card', { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.5, ease: 'expo.inOut' }, 0.35);
+  tl.add(() => {
+    const ovr = { v: 0 };
+    animate(ovr, { v: playerCard.rating, duration: 1800, ease: 'outExpo', onUpdate: () => ($('[data-rating]').textContent = pad(Math.round(ovr.v))) });
+    $$('.pc-attrs li').forEach((li, i) => {
+      const bar = li.querySelector('i'), num = li.querySelector('b');
+      const o = { v: 0 };
+      gsap.to(bar, { scaleX: getComputedStyle(bar).getPropertyValue('--v'), duration: 1.6, delay: 0.1 + i * 0.08, ease: 'expo.out' });
+      animate(o, { v: +num.dataset.to, duration: 1500, delay: 100 + i * 80, ease: 'outExpo', onUpdate: () => (num.textContent = pad(Math.round(o.v))) });
+    });
+    animate('.pc-form i', { scale: [0, 1], duration: 700, delay: stagger(70, { start: 500 }), ease: 'outBack(2)' });
+  }, 0.9);
+
+  tl.from('.hero-side > *', { opacity: 0, y: 26, duration: 1.3, stagger: 0.09 }, 0.6)
+    .from('.nav > *', { opacity: 0, y: -16, duration: 1.2, stagger: 0.08 }, 0.5)
+    .from('.hud > *', { opacity: 0, duration: 1.4, stagger: 0.1 }, 0.7);
+
+  if (scene) {
+    const home = sceneStates(scene.isMobile).home;
+    Object.assign(scene.state, { ...home, scale: home.scale * 0.2, alpha: 0 });
+    scene.uniforms.uBurst.value = 3;
+    gsap.to(scene.state, { scale: home.scale, alpha: home.alpha, duration: 3, ease: 'expo.out' });
+    gsap.to(scene.uniforms.uBurst, { value: 0, duration: 3, ease: 'expo.out' });
+  }
+
+  // scrolling away: the name breaks apart from the centre, the HUD powers down
+  const mid = (first.chars.length - 1) / 2;
+  const out = gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 }, defaults: { ease: 'none' } });
+  out.to(first.chars, { x: (i) => (i - mid) * (scene?.isMobile ? 10 : 34), opacity: 0.12, duration: 1 }, 0)
+    .to('.ht-serif', { xPercent: -10, opacity: 0 }, 0)
+    .to('.hero-reticle', { scale: 1.35, rotation: 50, opacity: 0 }, 0)
+    .to('.rt-tag', { opacity: 0 }, 0)
+    .to(['.hero-card', '.hero-side'], { yPercent: -30, opacity: 0, stagger: 0.05 }, 0);
+  // the ball rides up with the reticle, then drifts back to centre for the manifesto
+  if (scene) {
+    const rise = scene.pxToWorld(window.innerHeight * 0.33);
+    out.to(scene.state, { oy: rise, duration: 0.45 }, 0).to(scene.state, { oy: 0, duration: 0.55, ease: 'power1.inOut' }, 0.45);
+  }
+
+  startRoles();
+}
+
 /* =========================================================
    BOOT
    ========================================================= */
@@ -339,6 +400,7 @@ async function boot() {
     onShatter: () => {
       document.body.classList.remove('is-loading');
       lenis.start();
+      heroIntro();
       ScrollTrigger.refresh();
     },
   });
