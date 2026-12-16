@@ -156,3 +156,61 @@ export function fractureHi(w, h, ix, iy, mobile) {
   return { polys, P, rays, rings, diags };
 }
 
+/* ---------- shaders ---------- */
+const shardVert = /* glsl */ `
+  attribute float aEdge;
+  attribute float aSide;
+  varying vec2 vUv;
+  varying vec3 vNormal;
+  varying vec3 vView;
+  varying float vEdge;
+  varying float vSide;
+  void main() {
+    vUv = uv;
+    vEdge = aEdge;
+    vSide = aSide;
+    vNormal = normalize(normalMatrix * normal);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vView = -mv.xyz;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const shardFrag = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform float uFade;
+  uniform float uTime;
+  varying vec2 vUv;
+  varying vec3 vNormal;
+  varying vec3 vView;
+  varying float vEdge;
+  varying float vSide;
+  void main() {
+    vec3 n = normalize(vNormal);
+    if (!gl_FrontFacing) n = -n;
+    vec3 v = normalize(vView);
+    vec3 L1 = normalize(vec3(-0.45 + sin(uTime * 1.3) * 0.15, 0.62, 0.66));
+    vec3 L2 = normalize(vec3(0.7, -0.25, 0.55));
+    float s1 = pow(max(dot(n, normalize(L1 + v)), 0.0), 90.0);
+    float s2 = pow(max(dot(n, normalize(L2 + v)), 0.0), 34.0);
+    float fres = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);
+
+    vec3 col;
+    if (vSide > 0.75) {
+      // the thickness of the glass: cool green-gold, catches the light
+      float d = max(dot(n, L1), 0.0) * 0.8 + max(dot(n, L2), 0.0) * 0.35;
+      col = vec3(0.42, 0.5, 0.44) * (0.25 + d) + vec3(1.0, 0.96, 0.88) * (s1 * 1.4 + s2 * 0.5);
+    } else {
+      vec3 base = texture2D(uMap, vUv).rgb;
+      if (vSide > 0.25) base *= 0.5;                 // seen from behind
+      col = base + vec3(0.004, 0.005, 0.004);
+      col += vec3(1.0, 0.95, 0.86) * (s1 * 1.7 + s2 * 0.45);
+      col += vec3(0.85, 0.76, 0.58) * fres * 0.45;
+      float aa = fwidth(vEdge) * 1.8;
+      float edge = 1.0 - smoothstep(0.0, aa, vEdge);
+      col += vec3(1.0, 0.92, 0.76) * edge * 0.6;   // bright fracture edge
+    }
+    gl_FragColor = vec4(col, uFade);
+  }
+`;
+
