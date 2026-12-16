@@ -13,3 +13,10 @@ npm run build     # production build → dist/
 npm run preview   # preview the production build
 ```
 
+## What's inside
+
+| Section | Idea | Tech |
+| --- | --- | --- |
+| 3D background | 18k gold GPU particles morph **ball → running track → `</>` → DNA helix → ball** as you scroll; the cursor pushes them away | Three.js ShaderMaterial |
+| Hero | A targeting reticle locks onto the 3D ball, with live SPIN / VEL / TRK readouts and an aim marker that follows the cursor. A player-profile card shows a 92 OVR rating, skill bars and recent form. The full-width name rises in; on scroll it breaks apart while the HUD powers down. | SplitText, anime.js, GSAP quickTo, ScrollTrigger |
+
