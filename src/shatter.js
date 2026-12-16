@@ -115,3 +115,44 @@ export function paintFace(face, w, h, dpr) {
   return c;
 }
 
+/* ---------- dense radial fracture with irregular rings ---------- */
+export function fractureHi(w, h, ix, iy, mobile) {
+  const rays = mobile ? 14 : 22;
+  const reach = Math.hypot(Math.max(ix, w - ix), Math.max(iy, h - iy));
+  const rings = [16, 50, 100, 170, 260, 380, 530, 720, 960].filter((r) => r < reach * 0.88);
+  rings.push(reach * 1.35);
+
+  const sector = (Math.PI * 2) / rays;
+  const angles = Array.from({ length: rays }, (_, k) => k * sector + rand(-0.32, 0.32) * sector);
+  const P = rings.map((r, ri) =>
+    angles.map((a) => {
+      const last = ri === rings.length - 1;
+      const rr = last ? r : r * rand(0.82, 1.18);
+      const aa = last ? a : a + rand(-0.05, 0.05);
+      return [ix + Math.cos(aa) * rr, iy + Math.sin(aa) * rr];
+    })
+  );
+
+  const polys = [];
+  const diags = [];
+  for (let k = 0; k < rays; k++) {
+    const k2 = (k + 1) % rays;
+    polys.push({ pts: [[ix, iy], P[0][k], P[0][k2]], ring: 0 });
+    for (let r = 0; r < rings.length - 1; r++) {
+      const q = [P[r][k], P[r][k2], P[r + 1][k2], P[r + 1][k]];
+      if (Math.random() < (r < 4 ? 0.72 : 0.4)) {
+        if (Math.random() < 0.5) {
+          polys.push({ pts: [q[0], q[1], q[2]], ring: r + 1 }, { pts: [q[0], q[2], q[3]], ring: r + 1 });
+          diags.push([q[0], q[2], r]);
+        } else {
+          polys.push({ pts: [q[0], q[1], q[3]], ring: r + 1 }, { pts: [q[1], q[2], q[3]], ring: r + 1 });
+          diags.push([q[1], q[3], r]);
+        }
+      } else {
+        polys.push({ pts: q, ring: r + 1 });
+      }
+    }
+  }
+  return { polys, P, rays, rings, diags };
+}
+
