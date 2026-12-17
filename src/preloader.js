@@ -50,6 +50,42 @@ function footballSVG() {
   </svg>`;
 }
 
+/* ---------- radial fracture pattern around the impact point ---------- */
+function fracture(w, h, ix, iy, mobile) {
+  const rays = mobile ? 11 : 15;
+  const reach = Math.hypot(Math.max(ix, w - ix), Math.max(iy, h - iy));
+  const rings = [26, 85, 180, 320, 520, 780].filter((r) => r < reach * 0.85);
+  rings.push(reach * 1.3);
+
+  const sector = (Math.PI * 2) / rays;
+  const angles = Array.from({ length: rays }, (_, k) => k * sector + rand(-0.3, 0.3) * sector);
+
+  const P = rings.map((r, ri) =>
+    angles.map((a) => {
+      const rr = ri === rings.length - 1 ? r : r * rand(0.8, 1.2);
+      return [ix + Math.cos(a) * rr, iy + Math.sin(a) * rr];
+    })
+  );
+
+  const polys = [];
+  for (let k = 0; k < rays; k++) {
+    const k2 = (k + 1) % rays;
+    polys.push({ pts: [[ix, iy], P[0][k], P[0][k2]], ring: 0 });
+    for (let r = 0; r < rings.length - 1; r++) {
+      const q = [P[r][k], P[r][k2], P[r + 1][k2], P[r + 1][k]];
+      if (r < 3 && Math.random() < 0.65) {
+        const tri = Math.random() < 0.5
+          ? [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
+          : [[q[0], q[1], q[3]], [q[1], q[2], q[3]]];
+        tri.forEach((t) => polys.push({ pts: t, ring: r + 1 }));
+      } else {
+        polys.push({ pts: q, ring: r + 1 });
+      }
+    }
+  }
+  return { polys, P, rays, rings };
+}
+
 /* =========================================================
    Stadium HUD (top-down seating bowl that fills with fans)
    Inline SVG attributes only, so it can be rasterised into
