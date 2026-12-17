@@ -86,6 +86,50 @@ function fracture(w, h, ix, iy, mobile) {
   return { polys, P, rays, rings };
 }
 
+/* ---------- build the shard DOM (clones of the glass face) ---------- */
+function buildShards(container, face, polys, w, h) {
+  const frag = document.createDocumentFragment();
+  const shards = polys.map(({ pts, ring }) => {
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const left = Math.max(0, Math.floor(Math.min(...xs)));
+    const top = Math.max(0, Math.floor(Math.min(...ys)));
+    const right = Math.min(w, Math.ceil(Math.max(...xs)));
+    const bottom = Math.min(h, Math.ceil(Math.max(...ys)));
+    if (right - left < 1 || bottom - top < 1) return null;
+
+    const local = pts.map(([x, y]) => [x - left, y - top]);
+    const el = document.createElement('div');
+    el.className = 'shard';
+    Object.assign(el.style, {
+      left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`,
+      clipPath: `polygon(${local.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`,
+    });
+
+    const clone = face.cloneNode(true);
+    Object.assign(clone.style, { left: `${-left}px`, top: `${-top}px`, width: `${w}px`, height: `${h}px` });
+    el.appendChild(clone);
+
+    // glass edge + reflection
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'shard-edge');
+    svg.setAttribute('width', right - left);
+    svg.setAttribute('height', bottom - top);
+    svg.innerHTML = `<polygon points="${local.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ')}" />`;
+    el.appendChild(svg);
+    el.style.setProperty('--glint', rand(0.02, 0.14).toFixed(3));
+    el.style.setProperty('--glint-angle', `${Math.round(rand(0, 360))}deg`);
+
+    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+    const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    el.style.transformOrigin = `${cx - left}px ${cy - top}px`;
+
+    frag.appendChild(el);
+    return { el, cx, cy, ring };
+  }).filter(Boolean);
+  container.appendChild(frag);
+  return shards;
+}
+
 /* =========================================================
    Stadium HUD (top-down seating bowl that fills with fans)
    Inline SVG attributes only, so it can be rasterised into
