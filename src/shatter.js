@@ -274,3 +274,168 @@ function shardGeometry(pts, w, h, T) {
   return { g, cx, cy };
 }
 
+/* ---------- build the scene; call start() at the moment of impact ---------- */
+export function createGlassShatter({ host, texCanvas, polys, frac, ix, iy, w, h, mobile }) {
+  const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(w, h);
+  renderer.setClearColor(0x000000, 0);
+  const canvas = renderer.domElement;
+  canvas.className = 'shatter-gl';
+  host.appendChild(canvas);
+
+  const fov = 30;
+  const dist = h / 2 / Math.tan(THREE.MathUtils.degToRad(fov / 2));
+  const camera = new THREE.PerspectiveCamera(fov, w / h, 1, dist * 4);
+  camera.position.set(0, 0, dist);
+  const scene = new THREE.Scene();
+
+  const tex = new THREE.CanvasTexture(texCanvas);
+  tex.colorSpace = THREE.NoColorSpace; // pass the painted pixels straight through
+  tex.generateMipmaps = false;
+  tex.minFilter = THREE.LinearFilter;
+  tex.anisotropy = 4;
+
+  const uniforms = { uMap: { value: tex }, uFade: { value: 1 }, uTime: { value: 0 } };
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: shardVert, fragmentShader: shardFrag, uniforms,
+    side: THREE.DoubleSide, transparent: true,
+  });
+
+  const T = mobile ? 5 : 7;
+  const maxD = Math.hypot(w, h) * 0.6;
+  const toWorld = (x, y) => [x - w / 2, h / 2 - y];
+  const [iwx, iwy] = toWorld(ix, iy);
+
+  const shards = polys.map(({ pts }) => {
+    const { g, cx, cy } = shardGeometry(pts, w, h, T);
+    const m = new THREE.Mesh(g, mat);
+    const [wx, wy] = toWorld(cx, cy);
+    m.position.set(wx, wy, 0);
+    scene.add(m);
+
+    const dx = wx - iwx, dy = wy - iwy;
+    const d = Math.hypot(dx, dy) || 1;
+    const near = Math.max(0, 1 - d / maxD);
+    const speed = 90 + near * near * 1500 + rand(0, 160);
+    const vel = new THREE.Vector3(
+      (dx / d) * speed + rand(-60, 60),
+      (dy / d) * speed * 0.85 + rand(0, 140),
+      near ** 1.4 * rand(900, 2300) + rand(40, 260)
+    );
+    // hinge mostly around the tangent so pieces topple toward you
+    const axis = new THREE.Vector3(-dy / d, dx / d, 0).multiplyScalar(1.2)
+      .add(new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(0.7)).normalize();
+    return {
+      m, vel, axis,
+      spin: (0.8 + near * 7) * rand(0.6, 1.4) * (Math.random() < 0.5 ? -1 : 1),
+      t0: d / 3800 + rand(0, 0.04),     // the shock travels outward
+      alive: true,
+    };
+  });
+
+  /* glass dust */
+  const N = mobile ? 260 : 650;
+  const dp = new Float32Array(N * 3), dv = new Float32Array(N * 3), ds = new Float32Array(N), dz = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    let x = ix, y = iy;
+    if (Math.random() < 0.55) {
+      const a = rand(0, Math.PI * 2), r = rand(0, 70) ** 1;
+      x += Math.cos(a) * r; y += Math.sin(a) * r;
+    } else {
+      // along a crack line
+      const k = (Math.random() * frac.rays) | 0;
+      const ring = Math.min(frac.P.length - 2, (Math.random() ** 1.6 * 5) | 0);
+      const p = frac.P[ring][k];
+      const t = Math.random();
+      x = ix + (p[0] - ix) * t; y = iy + (p[1] - iy) * t;
+    }
+    const [wx, wy] = toWorld(x, y);
+    dp.set([wx, wy, rand(0, 6)], i * 3);
+    const a = Math.atan2(wy - iwy, wx - iwx) + rand(-0.6, 0.6);
+    const sp = rand(120, 1300) * (Math.random() < 0.15 ? 1.6 : 1);
+    dv.set([Math.cos(a) * sp, Math.sin(a) * sp + rand(0, 200), rand(150, 1800)], i * 3);
+    ds[i] = Math.random();
+    dz[i] = rand(1.5, 4.5) * (Math.random() < 0.06 ? 2.4 : 1);
+  }
+  const dg = new THREE.BufferGeometry();
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  dg.setAttribute('aVel', new THREE.BufferAttribute(dv, 3));
+  dg.setAttribute('aSeed', new THREE.BufferAttribute(ds, 1));
+  dg.setAttribute('aSize', new THREE.BufferAttribute(dz, 1));
+  const dustU = { uT: { value: 0 }, uDist: { value: dist }, uPR: { value: dpr } };
+  const dust = new THREE.Points(dg, new THREE.ShaderMaterial({
+    vertexShader: dustVert, fragmentShader: dustFrag, uniforms: dustU,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  }));
+  dust.visible = false;
+  scene.add(dust);
+
+  canvas.style.visibility = 'hidden';
+  renderer.compile(scene, camera);
+  renderer.render(scene, camera);
+
+  let raf = 0;
+  const q = new THREE.Quaternion();
+  const G = 2300;
+
+  function start(onDone) {
+    canvas.style.visibility = 'visible';
+    dust.visible = true;
+    let last = performance.now();
+    let sim = 0, real = 0;
+
+    const frame = () => {
+      const now = performance.now();
+      const dtR = Math.min((now - last) / 1000, 1 / 20);
+      last = now;
+      real += dtR;
+      // a breath of slow motion right after the break, then full speed
+      const k = Math.min(1, Math.max(0, (real - 0.04) / 0.5));
+      const ts = 0.3 + 0.7 * k * k * (3 - 2 * k);
+      const dt = dtR * ts;
+      sim += dt;
+      uniforms.uTime.value = sim;
+      dustU.uT.value = sim;
+
+      let alive = 0;
+      for (const s of shards) {
+        if (!s.alive) continue;
+        const t = sim - s.t0;
+        if (t > 0) {
+          s.vel.y -= G * dt;
+          s.vel.x *= 1 - 0.25 * dt;
+          s.m.position.addScaledVector(s.vel, dt);
+          q.setFromAxisAngle(s.axis, s.spin * dt);
+          s.m.quaternion.premultiply(q);
+          if (s.m.position.z > dist - 60 || s.m.position.y < -h / 2 - 600) { s.m.visible = false; s.alive = false; continue; }
+        }
+        alive++;
+      }
+
+      // a short camera shake from the hit
+      const shake = Math.max(0, 1 - real / 0.35);
+      camera.position.x = Math.sin(real * 90) * 7 * shake;
+      camera.position.y = Math.cos(real * 77) * 5 * shake;
+
+      if (real > 2.2) uniforms.uFade.value = Math.max(0, 1 - (real - 2.2) / 0.5);
+      renderer.render(scene, camera);
+
+      if ((alive === 0 && sim > 1.8) || real > 2.8) { destroy(); onDone?.(); return; }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+  }
+
+  function destroy() {
+    cancelAnimationFrame(raf);
+    scene.traverse((o) => { o.geometry?.dispose(); });
+    mat.dispose(); tex.dispose(); dust.material.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss?.();
+    canvas.remove();
+  }
+
+  return { start, destroy };
+}
