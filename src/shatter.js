@@ -241,3 +241,36 @@ const dustFrag = /* glsl */ `
   }
 `;
 
+/* ---------- one shard: front, back and edge faces ---------- */
+function shardGeometry(pts, w, h, T) {
+  const n = pts.length;
+  const cx = pts.reduce((s, p) => s + p[0], 0) / n;
+  const cy = pts.reduce((s, p) => s + p[1], 0) / n;
+  const L = pts.map(([x, y]) => [x - cx, cy - y]);
+  const pos = [], nor = [], uv = [], edge = [], side = [];
+  const push = (x, y, z, nx, ny, nz, e, s) => {
+    pos.push(x, y, z); nor.push(nx, ny, nz);
+    uv.push((x + cx) / w, 1 - (cy - y) / h);
+    edge.push(e); side.push(s);
+  };
+  const hz = T / 2;
+  for (let i = 0; i < n; i++) {
+    const a = L[i], b = L[(i + 1) % n];
+    push(0, 0, hz, 0, 0, 1, 1, 0); push(a[0], a[1], hz, 0, 0, 1, 0, 0); push(b[0], b[1], hz, 0, 0, 1, 0, 0);
+    push(0, 0, -hz, 0, 0, -1, 1, 0.5); push(b[0], b[1], -hz, 0, 0, -1, 0, 0.5); push(a[0], a[1], -hz, 0, 0, -1, 0, 0.5);
+    let nx = b[1] - a[1], ny = -(b[0] - a[0]);
+    const len = Math.hypot(nx, ny) || 1;
+    nx /= len; ny /= len;
+    if (nx * (a[0] + b[0]) + ny * (a[1] + b[1]) < 0) { nx = -nx; ny = -ny; }
+    push(a[0], a[1], hz, nx, ny, 0, 0, 1); push(b[0], b[1], hz, nx, ny, 0, 0, 1); push(b[0], b[1], -hz, nx, ny, 0, 0, 1);
+    push(a[0], a[1], hz, nx, ny, 0, 0, 1); push(b[0], b[1], -hz, nx, ny, 0, 0, 1); push(a[0], a[1], -hz, nx, ny, 0, 0, 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('aEdge', new THREE.Float32BufferAttribute(edge, 1));
+  g.setAttribute('aSide', new THREE.Float32BufferAttribute(side, 1));
+  return { g, cx, cy };
+}
+
