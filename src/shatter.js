@@ -214,3 +214,30 @@ const shardFrag = /* glsl */ `
   }
 `;
 
+const dustVert = /* glsl */ `
+  attribute vec3 aVel;
+  attribute float aSeed;
+  attribute float aSize;
+  uniform float uT;
+  uniform float uDist;
+  uniform float uPR;
+  varying float vA;
+  void main() {
+    float t = max(uT - aSeed * 0.06, 0.0);
+    vec3 p = position + aVel * t * (1.0 - t * 0.18) + vec3(0.0, -1100.0 * t * t, 0.0);
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = aSize * uPR * (uDist / max(-mv.z, 1.0));
+    float tw = 0.55 + 0.45 * sin(uT * (18.0 + aSeed * 30.0) + aSeed * 60.0);
+    vA = step(0.0001, t) * (1.0 - smoothstep(0.5, 1.7, t)) * tw;
+  }
+`;
+const dustFrag = /* glsl */ `
+  varying float vA;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float a = smoothstep(0.5, 0.0, d);
+    gl_FragColor = vec4(vec3(1.0, 0.95, 0.84) * a * vA, a * vA);
+  }
+`;
+
