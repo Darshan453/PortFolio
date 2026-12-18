@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { animate, createDrawable, stagger } from 'animejs';
+import { paintFace, fractureHi, createGlassShatter } from './shatter.js';
 
 /* =========================================================
    PRELOADER — loading on a pane of glass, then a football is
@@ -398,5 +399,78 @@ export function runPreloader({ reduced = false, sound, onShatter } = {}) {
       gate.querySelector('.gate-mute').addEventListener('click', () => choose(false));
     }
 
+    /* ---------- the kick, the impact, the shatter ---------- */
+    function kickOff() {
+      const w = window.innerWidth, h = window.innerHeight;
+      const mobile = w < 768;
+      const ix = w * 0.5, iy = h * (mobile ? 0.42 : 0.46);
+
+      // real 3D glass if we can, DOM shards otherwise
+      let glass = null;
+      let frac = fractureHi(w, h, ix, iy, mobile);
+      try {
+        const texCanvas = paintFace(face, w, h, Math.min(window.devicePixelRatio || 1, 2));
+        glass = createGlassShatter({ host: pre, texCanvas, polys: frac.polys, frac, ix, iy, w, h, mobile });
+      } catch (err) {
+        console.warn('3D shatter unavailable, using DOM shards', err);
+        glass = null;
+        frac = fracture(w, h, ix, iy, mobile);
+      }
+      const cracks = buildCracks(crackSvg, frac, ix, iy, w, h);
+      const shards = glass ? [] : buildShards(shardBox, face, frac.polys, w, h);
+
+      const size = Math.min(Math.max(w * 0.17, 130), 250);
+      Object.assign(ball.style, { left: `${ix}px`, top: `${iy}px`, width: `${size}px`, height: `${size}px` });
+      Object.assign(flash.style, { left: `${ix}px`, top: `${iy}px` });
+      gsap.set(ball, { xPercent: -50, yPercent: -50, x: -w * 0.22, y: h * 0.3, scale: 0.04, opacity: 0, filter: 'blur(3px) brightness(0.6)' });
+
+      sound?.kick(0.22);
+      const tl = gsap.timeline({ delay: 0.1 });
+      tl.to(ball, { opacity: 1, duration: 0.15 }, 0)
+        .to(ball, { x: 0, duration: 1.05, ease: 'power2.in' }, 0)
+        .to(ball, { y: 0, duration: 1.05, ease: 'sine.in' }, 0)
+        .to(ball, { scale: 1, filter: 'blur(0px) brightness(1)', duration: 1.05, ease: 'power3.in' }, 0)
+        .to(spin, { rotation: 1080, duration: 1.05, ease: 'power1.in' }, 0)
+
+        // IMPACT — the web of cracks races outward
+        .add(() => {
+          sound?.shatter();
+          gsap.fromTo(ball, { scaleX: 1.18, scaleY: 0.84 }, { scaleX: 1, scaleY: 1, duration: 0.35, ease: 'elastic.out(1, 0.4)' });
+          gsap.fromTo(flash, { opacity: 0.95, scale: 0.2 }, { opacity: 0, scale: 3, duration: 0.55, ease: 'expo.out' });
+          gsap.fromTo(pane, { x: -9, y: 6 }, { x: 0, y: 0, duration: 0.45, ease: 'elastic.out(1.2, 0.25)' });
+          crackSvg.style.opacity = 1;
+          animate(createDrawable(cracks.rayPaths), { draw: ['0 0', '0 1'], duration: 380, delay: stagger(6), ease: 'outCubic' });
+          animate(cracks.ringPaths, { opacity: [0, 1], duration: 140, delay: stagger(38, { start: 30 }), ease: 'outQuad' });
+          animate(crackSvg.querySelector('.crack-core'), { r: [0, 26], opacity: [1, 0.85], duration: 320, ease: 'outExpo' });
+        }, 1.05)
+
+        // SHATTER
+        .add(() => {
+          sound?.crowd();
+          pane.style.visibility = 'hidden';
+          gsap.to(ball, { scale: 6, opacity: 0, filter: 'blur(8px)', duration: 0.6, ease: 'power2.in' });
+          gsap.to(spin, { rotation: '+=260', duration: 0.6, ease: 'none' });
+
+          if (glass) {
+            glass.start(() => pre.remove());
+          } else {
+            shardBox.style.visibility = 'visible';
+            const maxD = Math.max(w, h) * 0.75;
+            shards.forEach(({ el, cx, cy, ring }) => {
+              const dx = cx - ix, dy = cy - iy;
+              const d = Math.hypot(dx, dy) || 1;
+              const near = Math.max(0, 1 - d / maxD);
+              const push = 60 + near * 420 + rand(0, 140);
+              const grow = 1 + near * near * 1.8 + rand(0, 0.25);
+              el.style.willChange = 'transform, opacity';
+              gsap.to(el, { x: (dx / d) * push + rand(-30, 30), y: (dy / d) * push * 0.6, scale: grow, rotation: rand(-80, 80) * (0.35 + near), duration: 0.9, ease: 'expo.out' });
+              gsap.to(el, { scaleY: -grow * rand(0.3, 1), duration: rand(0.25, 0.5), repeat: 3, yoyo: true, ease: 'sine.inOut', delay: 0.15 + rand(0, 0.2) });
+              gsap.to(el, { y: `+=${h * rand(0.9, 1.5)}`, rotation: `+=${rand(-90, 90)}`, opacity: 0, duration: rand(1.1, 1.7), delay: 0.1 + ring * 0.03 + rand(0, 0.12), ease: 'power2.in' });
+            });
+            gsap.delayedCall(2.1, () => pre.remove());
+          }
+          finish();
+        }, 1.47);
+    }
   });
 }
