@@ -130,6 +130,29 @@ function buildShards(container, face, polys, w, h) {
   return shards;
 }
 
+/* ---------- crack web drawn on impact (rays + one path per ring) ---------- */
+function buildCracks(svg, { P, rays, rings, diags = [] }, ix, iy, w, h) {
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', h);
+  const f = (p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  const last = rings.length - 1;
+  let html = '';
+  for (let k = 0; k < rays; k++) {
+    let d = `M${ix},${iy}`;
+    for (let r = 0; r <= last; r++) d += ` L${f(P[r][k])}`;
+    html += `<path class="cr-ray" d="${d}" />`;
+  }
+  for (let r = 0; r < last; r++) {
+    let d = '';
+    for (let k = 0; k < rays; k++) d += `M${f(P[r][k])} L${f(P[r][(k + 1) % rays])}`;
+    diags.filter((dg) => dg[2] === r).forEach(([a, b]) => (d += `M${f(a)} L${f(b)}`));
+    html += `<path class="cr-ring" d="${d}" />`;
+  }
+  svg.innerHTML = html + `<circle cx="${ix}" cy="${iy}" r="10" class="crack-core" />`;
+  return { rayPaths: [...svg.querySelectorAll('.cr-ray')], ringPaths: [...svg.querySelectorAll('.cr-ring')] };
+}
+
 /* =========================================================
    Stadium HUD (top-down seating bowl that fills with fans)
    Inline SVG attributes only, so it can be rasterised into
