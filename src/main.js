@@ -16,6 +16,7 @@ import { animate, createDraggable, createDrawable, stagger } from 'animejs';
 import { profile, playerCard, roles, manifesto, socials, ticker, arenas, stats, score, playbook, projects, timeline } from './data.js';
 import { createScene } from './scene.js';
 import { runPreloader } from './preloader.js';
+import { sound } from './sound.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -397,6 +398,7 @@ async function boot() {
 
   await runPreloader({
     reduced,
+    sound,
     onShatter: () => {
       document.body.classList.remove('is-loading');
       lenis.start();
