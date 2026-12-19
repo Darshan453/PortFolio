@@ -59,4 +59,33 @@ export const sound = {
   },
   toggle() { this.set(!enabled); },
 
+  /* referee's kick-off whistle: pea whistle = high tone + fast warble */
+  whistle(len = 0.85) {
+    if (!enabled) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 2900;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 34;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 140;
+    lfo.connect(lfoGain).connect(osc.frequency);
+
+    const breath = noise(len + 0.1);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 2900; bp.Q.value = 6;
+    const bGain = ctx.createGain(); bGain.gain.value = 0.12;
+    breath.connect(bp).connect(bGain);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+    g.gain.setValueAtTime(0.22, t + len - 0.08);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    osc.connect(g); bGain.connect(g); g.connect(master);
+    osc.start(t); lfo.start(t);
+    osc.stop(t + len + 0.05); lfo.stop(t + len + 0.05);
+  },
+
 };
