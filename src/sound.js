@@ -88,4 +88,23 @@ export const sound = {
     osc.stop(t + len + 0.05); lfo.stop(t + len + 0.05);
   },
 
+  /* boot hitting the ball, far away */
+  kick(vol = 0.5) {
+    if (!enabled) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(160, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
+    const g = ctx.createGain();
+    env(g, t, 0.004, vol, 0.22);
+    o.connect(g).connect(master);
+    o.start(t); o.stop(t + 0.3);
+
+    const n = noise(0.05);
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1500;
+    const ng = ctx.createGain(); env(ng, t, 0.002, vol * 0.4, 0.04);
+    n.connect(hp).connect(ng).connect(master);
+  },
+
 };
