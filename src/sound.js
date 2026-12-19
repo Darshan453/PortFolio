@@ -131,4 +131,25 @@ export const sound = {
     }
   },
 
+  /* crowd roar swelling as the stadium appears */
+  crowd(dur = 4.2) {
+    if (!enabled) return;
+    const t = ctx.currentTime;
+    [[480, 0.7, 0.32], [1100, 0.9, 0.22], [2400, 1.2, 0.08]].forEach(([f, q, peak]) => {
+      const n = noise(dur);
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.7);
+      g.gain.setTargetAtTime(peak * 0.6, t + 1.2, 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      // slow swell / chant movement
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.6 + Math.random() * 0.5;
+      const lg = ctx.createGain(); lg.gain.value = peak * 0.25;
+      lfo.connect(lg).connect(g.gain);
+      lfo.start(t); lfo.stop(t + dur);
+      n.connect(bp).connect(g).connect(master);
+    });
+  },
+
 };
