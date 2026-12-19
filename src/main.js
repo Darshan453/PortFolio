@@ -125,6 +125,21 @@ function initMagnetic() {
   });
 }
 
+function initUiSound() {
+  const toggle = $('.sound-toggle');
+  sound.onChange((on) => {
+    document.body.classList.toggle('sound-on', on);
+    toggle.querySelector('.st-label').textContent = on ? 'SOUND ON' : 'SOUND OFF';
+  });
+  toggle.querySelector('.st-label').textContent = 'SOUND OFF';
+  toggle.addEventListener('click', () => { sound.toggle(); sound.tick(2400); });
+  if (isTouch) return;
+  document.addEventListener('pointerover', (e) => {
+    const t = e.target.closest('.nav-links a, [data-magnetic], .pb-tab, .card, .arena-row');
+    if (t && !t.contains(e.relatedTarget)) sound.tick(t.matches('.card, .arena-row') ? 1400 : 1900);
+  });
+}
+
 /* =========================================================
    4. 3D SCENE + per-section states
    ========================================================= */
@@ -383,6 +398,7 @@ function heroIntro() {
    ========================================================= */
 async function boot() {
   initCursor();
+  initUiSound();
 
   // fonts must be ready before the </> glyph is rasterised for the particles
   try { await Promise.race([document.fonts.load('700 230px "JetBrains Mono"'), new Promise((r) => setTimeout(r, 2500))]); } catch {}
