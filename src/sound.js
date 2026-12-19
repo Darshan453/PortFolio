@@ -152,4 +152,16 @@ export const sound = {
     });
   },
 
+  /* tiny UI tick for hovers / toggles */
+  tick(freq = 1900) {
+    if (!enabled) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    const g = ctx.createGain();
+    env(g, t, 0.002, 0.035, 0.05);
+    o.connect(g).connect(master);
+    o.start(t); o.stop(t + 0.08);
+  },
 };
