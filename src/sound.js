@@ -107,4 +107,28 @@ export const sound = {
     n.connect(hp).connect(ng).connect(master);
   },
 
+  /* glass impact + shatter + tinkling shards */
+  shatter() {
+    if (!enabled) return;
+    const t = ctx.currentTime;
+    // low body of the impact
+    this.kick(0.9);
+    // crash
+    const n = noise(1.4);
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+    const g = ctx.createGain(); env(g, t, 0.005, 0.7, 1.1);
+    n.connect(hp).connect(g).connect(master);
+    // shards
+    for (let i = 0; i < 22; i++) {
+      const when = t + 0.05 + Math.random() * 0.9;
+      const o = ctx.createOscillator();
+      o.type = Math.random() < 0.5 ? 'sine' : 'triangle';
+      o.frequency.value = 2600 + Math.random() * 5200;
+      const og = ctx.createGain();
+      env(og, when, 0.002, 0.05 + Math.random() * 0.06, 0.12 + Math.random() * 0.35);
+      o.connect(og).connect(master);
+      o.start(when); o.stop(when + 0.6);
+    }
+  },
+
 };
