@@ -63,6 +63,12 @@ function render() {
   $('.pc-form').innerHTML = playerCard.form.map((f) => `<i class="${f === 'W' ? 'w' : ''}">${f}</i>`).join('');
   $$('[data-resume]').forEach((a) => (a.href = profile.resume));
 
+  // marquee: wide outlined row + serif gold row
+  const rowA = ticker.map((w) => `<span>${w}</span>`).join('');
+  const rowB = [...roles.home, ...roles.away].map((w) => `<span>${titleCase(w)}</span>`).join('');
+  $('.mq-a .mq-inner').innerHTML = rowA + rowA;
+  $('.mq-b .mq-inner').innerHTML = rowB + rowB;
+
 }
 
 render();
