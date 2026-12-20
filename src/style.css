@@ -305,3 +305,19 @@ body.sound-on .eq i:nth-child(4) { animation-delay: -0.15s; }
 .mq-b span { display: inline-flex; align-items: center; gap: 2.4rem; padding-right: 2.4rem; }
 .mq-b span::after { content: '—'; color: var(--dim); }
 
+/* =========================================================
+   MANIFESTO (pinned)
+   ========================================================= */
+.manifesto { position: relative; }
+.mf-pin { position: relative; height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: 6.5rem var(--pad) 3rem; }
+.mf-top, .mf-bottom { display: flex; justify-content: space-between; align-items: center; gap: 2rem; color: var(--muted); }
+.mf-bar { flex: 1; max-width: 420px; height: 1px; background: var(--line); position: relative; }
+.mf-bar i { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.mf-stage { position: relative; display: grid; place-items: center; }
+.mf-line {
+  grid-area: 1 / 1; max-width: 17ch; text-align: center;
+  font-family: var(--f-wide); text-transform: uppercase; font-size: clamp(1.6rem, 4.3vw, 4.9rem); line-height: 1.14; letter-spacing: 0.01em;
+}
+.mf-line .w { display: inline-block; opacity: 0.08; margin-right: 0.24em; }
+.mf-line .w.gold { font-family: var(--f-serif); font-style: italic; text-transform: none; color: var(--accent); font-size: 1.24em; letter-spacing: -0.01em; line-height: 0.9; }
+
