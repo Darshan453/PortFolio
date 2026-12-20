@@ -400,6 +400,24 @@ function heroIntro() {
 }
 
 /* =========================================================
+   7. MARQUEE (two rows, opposite directions, velocity reactive)
+   ========================================================= */
+function initMarquee() {
+  const a = gsap.to('.mq-a .mq-inner', { xPercent: -50, repeat: -1, duration: 40, ease: 'none' });
+  const b = gsap.fromTo('.mq-b .mq-inner', { xPercent: -50 }, { xPercent: 0, repeat: -1, duration: 46, ease: 'none' });
+  let dir = 1;
+  lenis.on('scroll', ({ velocity, direction }) => {
+    if (direction) dir = direction;
+    const boost = 1 + Math.min(Math.abs(velocity) / 5, 6);
+    [a, b].forEach((loop) => {
+      gsap.to(loop, { timeScale: dir * boost, duration: 0.3, overwrite: true });
+      gsap.to(loop, { timeScale: dir, duration: 1.4, delay: 0.3, overwrite: false });
+    });
+  });
+  gsap.from('.marquee', { clipPath: 'inset(0 50% 0 50%)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: '.marquee', start: 'top 90%' } });
+}
+
+/* =========================================================
    BOOT
    ========================================================= */
 async function boot() {
@@ -414,6 +432,7 @@ async function boot() {
   measureHome();
 
   // creation order = page order (pins push everything after them)
+  initMarquee();
   initSceneTriggers();
   initMagnetic();
   ScrollTrigger.sort();
