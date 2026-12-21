@@ -431,6 +431,40 @@ function initMarquee() {
 }
 
 /* =========================================================
+   8. MANIFESTO — pinned, words light up with the scroll
+   ========================================================= */
+function initManifesto() {
+  const lines = $$('.mf-line');
+  const cur = $('.mf-cur');
+  const bar = $('.mf-bar i');
+  lines.forEach((l, i) => i && gsap.set(l, { opacity: 0, yPercent: 30 }));
+
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: '.manifesto',
+      start: 'top top',
+      end: () => `+=${window.innerHeight * 1.25 * lines.length}`,
+      pin: true,
+      scrub: 0.8,
+      onUpdate: (self) => {
+        bar.style.transform = `scaleX(${self.progress})`;
+        const idx = Math.min(lines.length, Math.floor(self.progress * lines.length) + 1);
+        if (cur.textContent !== pad(idx)) cur.textContent = pad(idx);
+      },
+    },
+  });
+
+  lines.forEach((line, i) => {
+    const words = line.querySelectorAll('.w');
+    if (i > 0) tl.to(line, { opacity: 1, yPercent: 0, duration: 0.4, ease: 'power2.out' });
+    tl.to(words, { opacity: 1, duration: 0.3, stagger: 0.12 });
+    tl.to({}, { duration: 0.35 }); // hold
+    if (i < lines.length - 1) tl.to(line, { opacity: 0, yPercent: -30, filter: 'blur(8px)', duration: 0.4, ease: 'power2.in' });
+  });
+}
+
+/* =========================================================
    BOOT
    ========================================================= */
 async function boot() {
@@ -446,6 +480,7 @@ async function boot() {
 
   // creation order = page order (pins push everything after them)
   initMarquee();
+  initManifesto();
   initSceneTriggers();
   initMagnetic();
   ScrollTrigger.sort();
