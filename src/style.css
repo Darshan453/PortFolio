@@ -321,3 +321,15 @@ body.sound-on .eq i:nth-child(4) { animation-delay: -0.15s; }
 .mf-line .w { display: inline-block; opacity: 0.08; margin-right: 0.24em; }
 .mf-line .w.gold { font-family: var(--f-serif); font-style: italic; text-transform: none; color: var(--accent); font-size: 1.24em; letter-spacing: -0.01em; line-height: 0.9; }
 
+/* =========================================================
+   SECTIONS
+   ========================================================= */
+.section { position: relative; padding: clamp(7rem, 15vw, 13rem) var(--pad); }
+.sec-head { position: relative; display: flex; flex-direction: column; gap: 1.4rem; margin-bottom: clamp(3rem, 6vw, 5.5rem); }
+.sec-head.center { align-items: center; text-align: center; }
+.sec-idx { color: var(--accent); }
+.sec-title { font-size: clamp(2rem, 5.2vw, 5.6rem); line-height: 1.08; }
+.sec-title em.serif { color: var(--accent); font-size: 1.3em; line-height: 0.8; text-transform: none; }
+.sec-title > div { overflow: hidden; padding-bottom: 0.1em; }
+.sec-rule { display: block; height: 1px; background: var(--line-2); transform-origin: left; }
+
