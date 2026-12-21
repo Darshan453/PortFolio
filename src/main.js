@@ -69,6 +69,19 @@ function render() {
   $('.mq-a .mq-inner').innerHTML = rowA + rowA;
   $('.mq-b .mq-inner').innerHTML = rowB + rowB;
 
+  // manifesto statements (*word* → gold serif)
+  $('.mf-stage').innerHTML = manifesto
+    .map((line) => {
+      // split on *gold* segments, then into words
+      const words = line.split(/(\*[^*]+\*)/).flatMap((seg) => {
+        const gold = seg.startsWith('*') && seg.endsWith('*');
+        return seg.replace(/\*/g, '').split(/\s+/).filter(Boolean).map((w) => `<span class="w${gold ? ' gold' : ''}">${w}</span>`);
+      });
+      return `<p class="mf-line">${words.join(' ')}</p>`;
+    })
+    .join('');
+  $('.mf-total').textContent = pad(manifesto.length);
+
 }
 
 render();
