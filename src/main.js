@@ -465,6 +465,26 @@ function initManifesto() {
 }
 
 /* =========================================================
+   9. SECTION REVEALS
+   ========================================================= */
+function initTitles() {
+  $$('[data-split]').forEach((el) => {
+    const split = new SplitText(el, { type: 'lines', mask: 'lines' });
+    gsap.from(split.lines, {
+      yPercent: 110, duration: 1.6, ease: 'expo.out', stagger: 0.12,
+      scrollTrigger: { trigger: el, start: 'top 88%' },
+    });
+  });
+  $$('.sec-idx').forEach((el) => {
+    const text = el.textContent;
+    ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => { el.textContent = ''; scramble(el, text, 1100); } });
+  });
+  $$('.sec-rule').forEach((el) =>
+    gsap.fromTo(el, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 50%', scrub: true } })
+  );
+}
+
+/* =========================================================
    BOOT
    ========================================================= */
 async function boot() {
@@ -481,6 +501,7 @@ async function boot() {
   // creation order = page order (pins push everything after them)
   initMarquee();
   initManifesto();
+  initTitles();
   initSceneTriggers();
   initMagnetic();
   ScrollTrigger.sort();
