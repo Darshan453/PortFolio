@@ -496,6 +496,20 @@ function initTitles() {
   );
 }
 
+function initAbout() {
+  const split = new SplitText('.about-intro', { type: 'words', wordsClass: 'word' });
+  gsap.to(split.words, {
+    opacity: 1, stagger: 0.1, ease: 'none',
+    scrollTrigger: { trigger: '.about-intro', start: 'top 80%', end: 'bottom 45%', scrub: true },
+  });
+  gsap.from('.arenas-head > *', { y: 30, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: '.arenas', start: 'top 80%' } });
+  ScrollTrigger.batch('.arena-row', {
+    start: 'top 92%',
+    once: true,
+    onEnter: (rows) => gsap.from(rows, { clipPath: 'inset(0 100% 0 0)', duration: 1.4, ease: 'expo.inOut', stagger: 0.08, overwrite: true }),
+  });
+}
+
 /* =========================================================
    BOOT
    ========================================================= */
@@ -514,6 +528,7 @@ async function boot() {
   initMarquee();
   initManifesto();
   initTitles();
+  initAbout();
   initSceneTriggers();
   initMagnetic();
   ScrollTrigger.sort();
