@@ -82,6 +82,18 @@ function render() {
     .join('');
   $('.mf-total').textContent = pad(manifesto.length);
 
+  // arenas
+  $('.arenas-rows').innerHTML = arenas
+    .map(
+      (a, i) => `
+      <div class="arena-row">
+        <span class="ar-field"><span class="ar-num">${pad(i + 1)}</span>${a.field}</span>
+        <span class="ar-arrow">⇄</span>
+        <span class="ar-code">${a.code}</span>
+      </div>`
+    )
+    .join('');
+
 }
 
 render();
