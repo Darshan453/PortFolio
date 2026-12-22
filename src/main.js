@@ -523,6 +523,37 @@ function initAbout() {
 }
 
 /* =========================================================
+   10. SCOREBOARD (anime.js counters)
+   ========================================================= */
+function initScoreboard() {
+  gsap.from('.board', {
+    clipPath: 'inset(50% 0% 50% 0%)', duration: 1.6, ease: 'expo.inOut',
+    scrollTrigger: { trigger: '.board', start: 'top 80%' },
+  });
+
+  ScrollTrigger.create({
+    trigger: '.board',
+    start: 'top 65%',
+    once: true,
+    onEnter: () => {
+      $$('.count').forEach((el, i) => {
+        const o = { v: 0 };
+        animate(o, { v: +el.dataset.to, duration: 2400, delay: 500 + i * 150, ease: 'outExpo', onUpdate: () => (el.textContent = Math.round(o.v).toLocaleString()) });
+      });
+      $$('.team-score').forEach((el) => {
+        const to = score[`${el.dataset.team}Score`] ?? 0;
+        const o = { v: 0 };
+        animate(o, { v: to, duration: 2000, delay: 400, ease: 'outQuart', onUpdate: () => (el.textContent = pad(Math.round(o.v))) });
+      });
+      const pf = score.possession.value;
+      animate('.pos-field', { width: `${pf}%`, duration: 1800, ease: 'outExpo', delay: 600 });
+      animate('.pos-code', { width: `${100 - pf}%`, duration: 1800, ease: 'outExpo', delay: 600 });
+      $('.pos-label').textContent = `${pf} — ${100 - pf}`;
+    },
+  });
+}
+
+/* =========================================================
    BOOT
    ========================================================= */
 async function boot() {
@@ -541,6 +572,7 @@ async function boot() {
   initManifesto();
   initTitles();
   initAbout();
+  initScoreboard();
   initSceneTriggers();
   initMagnetic();
   ScrollTrigger.sort();
