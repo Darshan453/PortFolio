@@ -378,3 +378,9 @@ body.sound-on .eq i:nth-child(4) { animation-delay: -0.15s; }
 .stat-val { font-family: var(--f-wide); font-size: clamp(1.8rem, 3.4vw, 3.2rem); line-height: 1; font-variant-numeric: tabular-nums; }
 .stat-label { margin-top: 0.9rem; color: var(--muted); }
 .stat-side { position: absolute; top: 1.1rem; right: 1.2rem; font-family: var(--f-mono); font-size: 0.55rem; letter-spacing: 0.14em; padding: 0.2rem 0.5rem; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); color: var(--accent); }
+.possession { display: flex; align-items: center; gap: 1.2rem; padding: 1.2rem 1.5rem; border-top: 1px solid var(--line); color: var(--muted); }
+.pos-bar { flex: 1; height: 2px; overflow: hidden; display: flex; background: var(--line); }
+.pos-bar i { display: block; height: 100%; width: 0; }
+.pos-field { background: var(--gold); }
+.pos-code { background: var(--platinum); margin-left: auto; }
+
