@@ -94,6 +94,18 @@ function render() {
     )
     .join('');
 
+  // stats
+  $('.board-stats').innerHTML = stats
+    .map(
+      (s) => `
+      <div class="stat">
+        <span class="stat-side">${s.tag}</span>
+        <div class="stat-val"><span class="count" data-to="${s.value}">0</span>${s.suffix}</div>
+        <div class="stat-label mono">${s.label}</div>
+      </div>`
+    )
+    .join('');
+
 }
 
 render();
