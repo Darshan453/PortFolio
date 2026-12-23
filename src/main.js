@@ -564,6 +564,78 @@ function initScoreboard() {
 }
 
 /* =========================================================
+   11. PLAYBOOK (anime.js formations, draggable players, drawn routes)
+   ========================================================= */
+function initPlaybook() {
+  const board = $('.pb-board');
+  const routesSvg = $('.pb-routes');
+  const players = $$('.player');
+  const tabs = $$('.pb-tab');
+  const links = [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 5]];
+  const runs = [[1, 2], [3, 4]];
+  const NS = 'http://www.w3.org/2000/svg';
+
+  const mk = (cls) => { const p = document.createElementNS(NS, 'path'); if (cls) p.setAttribute('class', cls); routesSvg.appendChild(p); return p; };
+  const solid = links.map(() => mk());
+  const dashed = runs.map(() => mk('dash'));
+
+  const center = (el) => {
+    const b = board.getBoundingClientRect();
+    const r = el.querySelector('.player-dot').getBoundingClientRect();
+    return [((r.left + r.width / 2 - b.left) / b.width) * 100, ((r.top + r.height / 2 - b.top) / b.height) * 100];
+  };
+  const curve = (a, b, bend) => {
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    return `M${a[0]},${a[1]} Q${mx - dy * bend},${my + dx * bend} ${b[0]},${b[1]}`;
+  };
+  const updateRoutes = () => {
+    const c = players.map(center);
+    links.forEach(([a, b], i) => c[a] && c[b] && solid[i].setAttribute('d', curve(c[a], c[b], 0.12)));
+    runs.forEach(([a, b], i) => c[a] && c[b] && dashed[i].setAttribute('d', curve(c[a], c[b], -0.25)));
+  };
+
+  const drags = isTouch ? [] : players.map((p) =>
+    createDraggable(p, { container: '.pb-players', cursor: false, releaseStiffness: 120, onDrag: updateRoutes, onUpdate: updateRoutes })
+  );
+
+  let current = -1;
+  const setFormation = (idx, first = false) => {
+    if (idx === current) return;
+    current = idx;
+    const f = playbook[idx];
+    tabs.forEach((t, i) => t.classList.toggle('is-active', i === idx));
+    scramble($('.pb-formation'), `${f.name} · ${f.players.length} players`.toUpperCase(), 700);
+    drags.forEach((d) => d.reset());
+    if (!first) sound.tick(1200);
+
+    players.forEach((p, i) => {
+      const data = f.players[i];
+      p.style.display = data ? '' : 'none';
+      if (data) scramble(p.querySelector('.player-label'), data.label.toUpperCase());
+    });
+
+    animate(players.filter((p, i) => f.players[i]), {
+      left: (_, i) => `${f.players[i].x}%`,
+      top: (_, i) => `${f.players[i].y}%`,
+      scale: first ? [0, 1] : [{ to: 0.8, duration: 200 }, { to: 1, duration: 700 }],
+      duration: 1200,
+      delay: stagger(70),
+      ease: 'outElastic(1, .8)',
+      onUpdate: updateRoutes,
+      onComplete: updateRoutes,
+    });
+    animate(createDrawable(solid), { draw: ['0 0', '0 1'], duration: 1200, delay: stagger(110, { start: 350 }), ease: 'inOutQuad' });
+    animate(dashed, { opacity: [0, 0.5], duration: 600, delay: 1300 });
+  };
+
+  tabs.forEach((t, i) => t.addEventListener('click', () => setFormation(i)));
+  window.addEventListener('resize', updateRoutes);
+  ScrollTrigger.create({ trigger: board, start: 'top 75%', once: true, onEnter: () => setFormation(0, true) });
+  gsap.from(board, { clipPath: 'inset(0 0 100% 0)', duration: 1.8, ease: 'expo.inOut', scrollTrigger: { trigger: board, start: 'top 85%' } });
+}
+
+/* =========================================================
    BOOT
    ========================================================= */
 async function boot() {
@@ -583,6 +655,7 @@ async function boot() {
   initTitles();
   initAbout();
   initScoreboard();
+  initPlaybook();
   initSceneTriggers();
   initMagnetic();
   ScrollTrigger.sort();
