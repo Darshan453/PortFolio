@@ -418,3 +418,13 @@ body.sound-on .eq i:nth-child(4) { animation-delay: -0.15s; }
 .player-label { font-family: var(--f-mono); font-size: clamp(0.56rem, 0.72vw, 0.7rem); letter-spacing: 0.1em; text-transform: uppercase; background: rgba(5, 5, 5, 0.9); border: 1px solid var(--line); padding: 0.25rem 0.55rem; white-space: nowrap; }
 .pb-corner { position: absolute; right: 1rem; bottom: 0.8rem; color: var(--dim); font-size: 0.56rem; }
 
+/* work */
+.work { position: relative; }
+.work-pin { height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding: 6rem 0 3rem; }
+.work-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 var(--pad); }
+.work-head .sec-head { margin-bottom: 2.2rem; }
+.work-head .sec-title { font-size: clamp(1.8rem, 4.2vw, 4.4rem); }
+.work-count { font-size: 0.9rem; margin-bottom: 2.4rem; color: var(--muted); }
+.work-track { display: flex; gap: clamp(1rem, 2.2vw, 2rem); padding: 0 var(--pad); width: max-content; will-change: transform; }
+.work-progress { margin: 2.2rem var(--pad) 0; height: 1px; background: var(--line); }
+.work-progress i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
