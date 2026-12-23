@@ -106,6 +106,16 @@ function render() {
     )
     .join('');
 
+  // playbook
+  $('.pb-tabs').innerHTML = playbook
+    .map((f, i) => `<button class="pb-tab" role="tab" data-i="${i}" data-magnetic type="button">${f.name}</button>`)
+    .join('');
+  const maxPlayers = Math.max(...playbook.map((f) => f.players.length));
+  $('.pb-players').innerHTML = Array.from(
+    { length: maxPlayers },
+    (_, i) => `<div class="player"><span class="player-dot">${pad(i + 1)}</span><span class="player-label"></span></div>`
+  ).join('');
+
 }
 
 render();
