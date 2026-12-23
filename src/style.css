@@ -384,3 +384,13 @@ body.sound-on .eq i:nth-child(4) { animation-delay: -0.15s; }
 .pos-field { background: var(--gold); }
 .pos-code { background: var(--platinum); margin-left: auto; }
 
+/* playbook */
+.playbook { display: grid; grid-template-columns: minmax(280px, 0.8fr) 1.6fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+.playbook .sec-title { font-size: clamp(1.9rem, 3.8vw, 4.2rem); }
+.pb-copy { color: var(--muted); max-width: 34ch; font-size: 1.02rem; margin-bottom: 2.2rem; }
+.pb-tabs { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.pb-tab { padding: 0.8rem 1.2rem; border: 1px solid var(--line); transition: background 0.5s var(--ease), color 0.4s, border-color 0.4s; }
+.pb-tab:hover { border-color: var(--accent); color: var(--accent); }
+.pb-tab.is-active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pb-meta { display: flex; justify-content: space-between; margin-top: 2.6rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); }
+.pb-formation { color: var(--fg); }
