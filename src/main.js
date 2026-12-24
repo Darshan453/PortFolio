@@ -116,6 +116,33 @@ function render() {
     (_, i) => `<div class="player"><span class="player-dot">${pad(i + 1)}</span><span class="player-label"></span></div>`
   ).join('');
 
+  // projects
+  $('.work-track').innerHTML =
+    projects
+      .map(
+        (p, i) => `
+      <a class="card" href="${p.link}" target="_blank" rel="noopener" data-cursor-label="VIEW" style="--h:${p.hue}">
+        <div class="card-visual">
+          <div class="cv-orb"></div>
+          <div class="cv-big">${p.title}</div>
+          <div class="cv-tag mono"><span>MATCH ${pad(i + 1)}</span><span>${p.year}</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-title"><h3>${p.title}</h3><span class="arrow">↗</span></div>
+          <span class="card-kind">${p.kind}</span>
+          <p class="card-desc">${p.desc}</p>
+          <div class="card-stack">${p.stack.map((s) => `<span>${s}</span>`).join('')}</div>
+        </div>
+      </a>`
+      )
+      .join('') +
+    `<a class="card card-end" href="${socials[0]?.url || '#'}" target="_blank" rel="noopener" data-cursor-label="GO">
+        <span class="mono">Full season archive</span>
+        <span><span class="serif">More on</span><br/><span class="wide">GitHub</span></span>
+        <span class="big-arrow">→</span>
+     </a>`;
+  $('.wc-total').textContent = pad(projects.length);
+
 }
 
 render();
