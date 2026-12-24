@@ -663,6 +663,61 @@ function initPlaybook() {
 }
 
 /* =========================================================
+   12. WORK (pinned horizontal scroll)
+   ========================================================= */
+function initWork() {
+  const track = $('.work-track');
+  const cards = $$('.card');
+  const mm = gsap.matchMedia();
+
+  mm.add('(min-width: 769px)', () => {
+    const dist = () => track.scrollWidth - window.innerWidth;
+    const tween = gsap.to(track, {
+      x: () => -dist(),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.work',
+        start: 'top top',
+        end: () => `+=${dist()}`,
+        pin: true,
+        scrub: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          $('.work-progress i').style.transform = `scaleX(${self.progress})`;
+          const n = Math.min(projects.length, Math.floor(self.progress * projects.length) + 1);
+          $('.wc-cur').textContent = pad(n);
+        },
+      },
+    });
+    cards.forEach((card) => {
+      const big = card.querySelector('.cv-big');
+      const orb = card.querySelector('.cv-orb');
+      if (big) gsap.fromTo(big, { xPercent: 10 }, { xPercent: -10, ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
+      if (orb) gsap.fromTo(orb, { xPercent: 30 }, { xPercent: -30, ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
+      gsap.from(card, { clipPath: 'inset(0 0 0 100%)', ease: 'none', scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left 100%', end: 'left 70%', scrub: true } });
+    });
+  });
+
+  mm.add('(max-width: 768px)', () => {
+    cards.forEach((card) => gsap.from(card, { clipPath: 'inset(100% 0 0 0)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: card, start: 'top 90%' } }));
+  });
+
+  if (!isTouch) {
+    cards.forEach((card) => {
+      gsap.set(card, { transformPerspective: 1100 });
+      const rx = gsap.quickTo(card, 'rotationX', { duration: 0.8, ease: 'power3' });
+      const ry = gsap.quickTo(card, 'rotationY', { duration: 0.8, ease: 'power3' });
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        ry(((e.clientX - r.left) / r.width - 0.5) * 7);
+        rx(-((e.clientY - r.top) / r.height - 0.5) * 7);
+      });
+      card.addEventListener('pointerleave', () => { rx(0); ry(0); });
+    });
+  }
+}
+
+/* =========================================================
    BOOT
    ========================================================= */
 async function boot() {
@@ -683,6 +738,7 @@ async function boot() {
   initAbout();
   initScoreboard();
   initPlaybook();
+  initWork();
   initSceneTriggers();
   initMagnetic();
   ScrollTrigger.sort();
