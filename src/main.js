@@ -143,6 +143,21 @@ function render() {
      </a>`;
   $('.wc-total').textContent = pad(projects.length);
 
+  // timeline
+  $('.track-list').innerHTML = timeline
+    .map(
+      (e) => `
+      <li class="tl-item">
+        <div class="tl-card">
+          <span class="tl-type ${e.type}">● ${{ match: 'MATCH DAY', training: 'TRAINING', transfer: 'TRANSFER' }[e.type] || e.type.toUpperCase()}</span>
+          <h3>${e.title}</h3>
+          <p>${e.text}</p>
+        </div>
+        <div class="tl-year">${e.year}</div>
+      </li>`
+    )
+    .join('');
+
 }
 
 render();
