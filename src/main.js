@@ -733,6 +733,25 @@ function initWork() {
 }
 
 /* =========================================================
+   13. CAREER TRACK
+   ========================================================= */
+function initCareer() {
+  const wrap = $('.track-wrap');
+  gsap.to('.track-fill', { scaleY: 1, ease: 'none', scrollTrigger: { trigger: wrap, start: 'top 60%', end: 'bottom 60%', scrub: true } });
+  gsap.fromTo('.track-runner', { top: '0%' }, { top: '100%', ease: 'none', scrollTrigger: { trigger: wrap, start: 'top 60%', end: 'bottom 60%', scrub: true } });
+
+  $$('.tl-item').forEach((item, i) => {
+    const card = item.querySelector('.tl-card');
+    const fromLeft = i % 2 === 0;
+    gsap.from(card, {
+      clipPath: fromLeft ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)', duration: 1.5, ease: 'expo.inOut',
+      scrollTrigger: { trigger: item, start: 'top 82%' },
+    });
+    ScrollTrigger.create({ trigger: item, start: 'top 60%', end: 'bottom 60%', toggleClass: 'is-active' });
+  });
+}
+
+/* =========================================================
    BOOT
    ========================================================= */
 async function boot() {
@@ -754,6 +773,7 @@ async function boot() {
   initScoreboard();
   initPlaybook();
   initWork();
+  initCareer();
   initSceneTriggers();
   initMagnetic();
   ScrollTrigger.sort();
