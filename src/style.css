@@ -486,3 +486,23 @@ body.sound-on .eq i:nth-child(4) { animation-delay: -0.15s; }
 .tl-card h3 { font-family: var(--f-wide); font-weight: 400; text-transform: uppercase; font-size: clamp(0.95rem, 1.5vw, 1.35rem); letter-spacing: 0.04em; line-height: 1.3; margin-bottom: 0.6rem; }
 .tl-card p { color: var(--muted); }
 
+/* contact */
+.contact { position: relative; min-height: 100svh; padding: 9rem var(--pad) 3.2rem; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.contact-title { margin: 2.4rem 0 2.8rem; display: flex; flex-direction: column; align-items: center; line-height: 0.9; }
+.ct-line { display: block; overflow: hidden; padding: 0.06em 0.05em; }
+.ct-line .char { display: inline-block; }
+.ct-serif { font-size: clamp(3.4rem, 11vw, 11rem); color: var(--accent); margin-bottom: -0.12em; }
+.ct-wide { font-size: clamp(3.4rem, 14vw, 15rem); letter-spacing: 0.04em; }
+.contact-copy { max-width: 46ch; color: var(--muted); font-size: 1.08rem; margin-bottom: 2.8rem; }
+.contact-btn { padding: 1.3rem 2.4rem; }
+.contact-btn .cb-text { font-size: clamp(0.72rem, 1.1vw, 0.9rem); position: relative; z-index: 1; transition: color 0.5s; }
+.cb-arrow { position: relative; z-index: 1; font-size: 1.2rem; transition: color 0.5s, transform 0.6s var(--ease); }
+.contact-btn:hover .cb-fill { transform: scaleX(1); transform-origin: left; }
+.contact-btn:hover .cb-text, .contact-btn:hover .cb-arrow { color: var(--accent-ink); }
+.contact-btn:hover .cb-arrow { transform: rotate(45deg); }
+.socials { display: flex; gap: 2.4rem; margin: 3rem 0 0; flex-wrap: wrap; justify-content: center; }
+.socials a { position: relative; padding-bottom: 0.25rem; }
+.socials a::after { content: ''; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform 0.6s var(--ease); }
+.socials a:hover::after { transform: scaleX(1); transform-origin: left; }
+.socials a:hover { color: var(--accent); }
+
