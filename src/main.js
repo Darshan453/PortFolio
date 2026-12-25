@@ -158,6 +158,10 @@ function render() {
     )
     .join('');
 
+  // socials
+  $('.socials').innerHTML = socials
+    .map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener" data-magnetic>${s.label} ↗</a></li>`)
+    .join('');
 }
 
 render();
