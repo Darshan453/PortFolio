@@ -505,4 +505,6 @@ body.sound-on .eq i:nth-child(4) { animation-delay: -0.15s; }
 .socials a::after { content: ''; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform 0.6s var(--ease); }
 .socials a:hover::after { transform: scaleX(1); transform-origin: left; }
 .socials a:hover { color: var(--accent); }
+.footer { margin-top: auto; width: 100%; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.5rem 0 2.2rem; border-top: 1px solid var(--line); color: var(--muted); }
+.ft-top:hover { color: var(--accent); }
 
