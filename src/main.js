@@ -756,6 +756,26 @@ function initCareer() {
 }
 
 /* =========================================================
+   14. CONTACT
+   ========================================================= */
+function initContact() {
+  const split = new SplitText('.ct-line', { type: 'chars', charsClass: 'char' });
+  gsap.from(split.chars, {
+    yPercent: 115, duration: 1.8, ease: 'expo.out', stagger: 0.05,
+    scrollTrigger: { trigger: '.contact-title', start: 'top 80%' },
+  });
+  split.chars.forEach((c) =>
+    c.addEventListener('pointerenter', () =>
+      animate(c, { translateY: [{ to: '-10%', duration: 260, ease: 'outQuad' }, { to: '0%', duration: 900, ease: 'outElastic(1, .5)' }] })
+    )
+  );
+  gsap.from(['.contact-copy', '.contact-btn', '.socials li'], {
+    y: 30, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08,
+    scrollTrigger: { trigger: '.contact-copy', start: 'top 90%' },
+  });
+}
+
+/* =========================================================
    BOOT
    ========================================================= */
 async function boot() {
@@ -778,6 +798,7 @@ async function boot() {
   initPlaybook();
   initWork();
   initCareer();
+  initContact();
   initSceneTriggers();
   initMagnetic();
   ScrollTrigger.sort();
