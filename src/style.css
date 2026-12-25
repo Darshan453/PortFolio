@@ -87,6 +87,9 @@ em { font-style: normal; }
 }
 main { position: relative; z-index: 2; }
 
+.dot-live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 1.6s ease-in-out infinite; vertical-align: middle; }
+@keyframes pulse { 50% { opacity: 0.25; } }
+
 /* =========================================================
    PRELOADER — stadium HUD on glass
    ========================================================= */
@@ -178,6 +181,20 @@ main { position: relative; z-index: 2; }
 .cursor.is-label .cursor-label { opacity: 1; }
 .cursor.is-label .cursor-dot { opacity: 0; }
 @media (hover: none), (pointer: coarse) { .cursor { display: none; } }
+
+/* ---------- HUD frame ---------- */
+.hud { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.hud-rail { position: absolute; left: calc(var(--pad) * 0.45); top: 22vh; bottom: 22vh; width: 1px; background: var(--line); }
+.hud-rail::before {
+  content: ''; position: absolute; left: -3px; top: 0; bottom: 0; width: 7px;
+  background: repeating-linear-gradient(to bottom, var(--line-2) 0 1px, transparent 1px 12px);
+}
+.hud-rail-fill { position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: var(--accent); transform-origin: top; transform: scaleY(0); }
+.hud-rail-mark { position: absolute; left: -4px; top: 0; width: 9px; height: 9px; border: 1px solid var(--accent); transform: translateY(-50%) rotate(45deg); background: var(--bg); }
+.hud-bl, .hud-br { position: absolute; bottom: 1.2rem; color: var(--muted); font-size: 0.6rem; font-variant-numeric: tabular-nums; }
+.hud-bl { left: var(--pad); }
+.hud-br { right: var(--pad); display: flex; gap: 0.6rem; align-items: center; }
+.hud-name { color: var(--fg); min-width: 12ch; text-align: right; }
 
 /* ---------- nav ---------- */
 .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1.1rem var(--pad); }
