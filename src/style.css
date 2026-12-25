@@ -214,6 +214,7 @@ main { position: relative; z-index: 2; }
 .nav-links a span::after { content: attr(data-text); position: absolute; left: 0; top: 100%; color: var(--accent); }
 .nav-links a:hover span { transform: translateY(-100%); }
 .nav-right { display: flex; align-items: center; gap: 1.1rem; }
+.match-clock { display: flex; align-items: center; gap: 0.55rem; padding: 0.5rem 0.8rem; border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .sound-toggle { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; border: 1px solid var(--line); color: var(--muted); transition: color 0.4s, border-color 0.4s; }
 .sound-toggle:hover { border-color: var(--line-2); color: var(--fg); }
 .eq { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
