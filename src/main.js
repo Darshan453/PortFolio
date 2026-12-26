@@ -776,6 +776,52 @@ function initContact() {
 }
 
 /* =========================================================
+   15. HUD FRAME — scroll readout, rail, section index
+   ========================================================= */
+function initHud() {
+  const scrollEl = $('.hud-scroll');
+  const totalEl = $('.hud-total');
+  const fill = $('.hud-rail-fill');
+  const mark = $('.hud-rail-mark');
+  const mc = $('.mc-time');
+
+  ScrollTrigger.create({
+    start: 0,
+    end: 'max',
+    onUpdate: (self) => {
+      const p = self.progress;
+      scrollEl.textContent = pad(Math.round(self.scroll()), 5);
+      fill.style.transform = `scaleY(${p})`;
+      mark.style.top = `${p * 100}%`;
+      const m = Math.round(p * 90);
+      mc.textContent = p > 0.995 ? 'FT' : `${pad(m)}'`;
+    },
+    onRefresh: (self) => (totalEl.textContent = pad(Math.round(self.end), 5)),
+  });
+
+  const sections = $$('[data-hud]');
+  $('.hud-count').textContent = pad(sections.length);
+  const idx = $('.hud-idx'), name = $('.hud-name');
+  sections.forEach((sec, i) =>
+    ScrollTrigger.create({
+      // pinned sections are wrapped in a spacer that spans the whole pin
+      trigger: sec.parentElement.classList.contains('pin-spacer') ? sec.parentElement : sec,
+      start: 'top 50%',
+      end: 'bottom 50%',
+      onToggle: (self) => {
+        if (!self.isActive) return;
+        idx.textContent = pad(i + 1);
+        scramble(name, sec.dataset.hud, 600);
+      },
+    })
+  );
+
+  const clock = $('.ft-clock');
+  const tick = () => (clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+  tick(); setInterval(tick, 30000);
+}
+
+/* =========================================================
    BOOT
    ========================================================= */
 async function boot() {
@@ -800,6 +846,7 @@ async function boot() {
   initCareer();
   initContact();
   initSceneTriggers();
+  initHud();
   initMagnetic();
   ScrollTrigger.sort();
 
