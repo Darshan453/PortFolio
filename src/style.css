@@ -27,6 +27,12 @@
   --ease-lux: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
+body[data-mode='code'] {
+  --accent: var(--platinum);
+  --accent-ink: #07090b;
+  --accent-soft: rgba(198, 208, 219, 0.14);
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; overflow-x: hidden; overflow-x: clip; }
 html.lenis, html.lenis body { height: auto; }
@@ -85,6 +91,7 @@ em { font-style: normal; }
   0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); }
   50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } 100% { transform: translate(0, 0); }
 }
+.mode-flash { position: fixed; inset: 0; z-index: 80; pointer-events: none; background: var(--accent); clip-path: inset(0 0 100% 0); }
 main { position: relative; z-index: 2; }
 
 .dot-live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 1.6s ease-in-out infinite; vertical-align: middle; }
@@ -225,6 +232,13 @@ body.sound-on .eq i:nth-child(2) { animation-delay: -0.3s; }
 body.sound-on .eq i:nth-child(3) { animation-delay: -0.6s; }
 body.sound-on .eq i:nth-child(4) { animation-delay: -0.15s; }
 @keyframes eq { from { height: 20%; } to { height: 100%; } }
+.mode-toggle { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.4rem; }
+.mt-opt { transition: color 0.4s, opacity 0.4s; opacity: 0.4; }
+body[data-mode='field'] .mt-field, body[data-mode='code'] .mt-code { opacity: 1; color: var(--accent); }
+.mt-track { width: 38px; height: 18px; border: 1px solid var(--line-2); position: relative; }
+.mt-knob { position: absolute; top: 3px; left: 3px; width: 10px; height: 10px; background: var(--accent); box-shadow: 0 0 12px var(--accent); transition: transform 0.6s var(--ease-lux), background 0.4s; }
+body[data-mode='code'] .mt-knob { transform: translateX(20px); }
+
 /* =========================================================
    HERO — reticle on the ball, player card, full-bleed name
    ========================================================= */

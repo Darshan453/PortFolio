@@ -24,6 +24,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+const COLORS = { field: '#d4af6a', code: '#c6d0db' }; // HOME = champagne gold, AWAY = platinum
 const ROLES = { field: roles.home, code: roles.away };
 const titleCase = (str) => str.toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase());
 const pad = (n, l = 2) => String(n).padStart(l, '0');
@@ -822,6 +823,30 @@ function initHud() {
 }
 
 /* =========================================================
+   16. KIT TOGGLE (HOME gold ⇄ AWAY platinum)
+   ========================================================= */
+function initModeToggle() {
+  $('.mode-toggle').addEventListener('click', () => {
+    const next = document.body.dataset.mode === 'field' ? 'code' : 'field';
+    const flash = $('.mode-flash');
+    sound.tick(next === 'field' ? 1500 : 2100);
+    gsap.timeline()
+      .set(flash, { background: COLORS[next] })
+      .fromTo(flash, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.55, ease: 'expo.in' })
+      .add(() => { document.body.dataset.mode = next; startRoles(); })
+      .to(flash, { clipPath: 'inset(0 0 100% 0)', duration: 0.75, ease: 'expo.out' });
+
+    if (scene) {
+      const c = new (scene.uniforms.uColor.value.constructor)(COLORS[next]);
+      gsap.to(scene.uniforms.uColor.value, { r: c.r, g: c.g, b: c.b, duration: 1.2, delay: 0.5 });
+      gsap.timeline()
+        .to(scene.uniforms.uBurst, { value: 1.4, duration: 0.6, ease: 'expo.out' })
+        .to(scene.uniforms.uBurst, { value: 0, duration: 1.8, ease: 'elastic.out(1, 0.45)' });
+    }
+  });
+}
+
+/* =========================================================
    BOOT
    ========================================================= */
 async function boot() {
@@ -847,6 +872,7 @@ async function boot() {
   initContact();
   initSceneTriggers();
   initHud();
+  initModeToggle();
   initMagnetic();
   ScrollTrigger.sort();
 
