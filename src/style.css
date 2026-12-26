@@ -556,4 +556,16 @@ body[data-mode='code'] .mt-knob { transform: translateX(20px); }
   .mode-toggle { gap: 0.35rem; }
   .gf-top > :nth-child(2), .gf-bottom > :nth-child(2) { display: none; }
   .mf-bar { display: none; }
+  .hero { padding-top: 5.6rem; gap: 1.6rem; grid-template-rows: none; }
+  .hero-stage { display: contents; }
+  .hero-meta { order: 0; flex-direction: column; gap: 0.2rem; }
+  .hero-core { order: 1; width: 74vw; margin: 0.4rem auto 0; }
+  .hero-title { order: 2; }
+  .hero-side { order: 3; }
+  .hero-card { order: 4; }
+  .rt-tag { font-size: 0.5rem; }
+  .rt-tag::before { width: 10px; }
+  .rt-a { left: -4%; top: 2%; } .rt-b { right: -6%; top: 6%; } .rt-c { left: -8%; bottom: 4%; } .rt-d { right: -4%; bottom: 0; }
+  .scroll-cue { display: none; }
+  .ht-serif { font-size: 8.6vw; }
 }
