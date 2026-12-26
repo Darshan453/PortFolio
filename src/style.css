@@ -550,3 +550,10 @@ body[data-mode='code'] .mt-knob { transform: translateX(20px); }
   .stat:nth-child(2) { border-right: 0; }
   .stat:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
 }
+@media (max-width: 768px) {
+  .match-clock, .st-label, .hud-rail, .hud-br, .hud-bl { display: none; }
+  .nav-right { gap: 0.5rem; }
+  .mode-toggle { gap: 0.35rem; }
+  .gf-top > :nth-child(2), .gf-bottom > :nth-child(2) { display: none; }
+  .mf-bar { display: none; }
+}
