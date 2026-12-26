@@ -540,3 +540,13 @@ body[data-mode='code'] .mt-knob { transform: translateX(20px); }
 .footer { margin-top: auto; width: 100%; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.5rem 0 2.2rem; border-top: 1px solid var(--line); color: var(--muted); }
 .ft-top:hover { color: var(--accent); }
 
+/* ---------- responsive ---------- */
+@media (max-width: 1024px) {
+  .nav-links { display: none; }
+  .playbook { grid-template-columns: 1fr; }
+  .hero-stage { grid-template-columns: 1fr 1fr; }
+  .hero-core { grid-column: 1 / -1; grid-row: 1; width: min(46vh, 60vw); }
+  .board-stats { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
+}
