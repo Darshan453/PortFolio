@@ -578,4 +578,9 @@ body[data-mode='code'] .mt-knob { transform: translateX(20px); }
   .team:last-child { flex-direction: column; }
   .stat { padding: 1.5rem 1rem; }
   .stat-side { position: static; display: inline-block; margin-bottom: 0.9rem; }
+  .work-pin { height: auto; padding: 6rem 0 3rem; }
+  .work-track { flex-direction: column; width: auto; }
+  .card { width: 100%; height: 480px; }
+  .card-end { width: 100%; height: 240px; }
+  .work-progress, .work-count { display: none; }
 }
