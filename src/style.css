@@ -568,4 +568,9 @@ body[data-mode='code'] .mt-knob { transform: translateX(20px); }
   .rt-a { left: -4%; top: 2%; } .rt-b { right: -6%; top: 6%; } .rt-c { left: -8%; bottom: 4%; } .rt-d { right: -4%; bottom: 0; }
   .scroll-cue { display: none; }
   .ht-serif { font-size: 8.6vw; }
+  .arenas-head { gap: 0.8rem; }
+  .arena-row { grid-template-columns: 1fr; gap: 0.5rem; padding: 1.3rem 0; }
+  .arena-row .ar-arrow { display: none; }
+  .ar-code { text-align: left; padding-left: 0.8rem; color: var(--accent); }
+  .arena-row:hover .ar-code { color: inherit; }
 }
