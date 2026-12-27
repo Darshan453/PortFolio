@@ -573,4 +573,9 @@ body[data-mode='code'] .mt-knob { transform: translateX(20px); }
   .arena-row .ar-arrow { display: none; }
   .ar-code { text-align: left; padding-left: 0.8rem; color: var(--accent); }
   .arena-row:hover .ar-code { color: inherit; }
+  .board-teams { gap: 0.6rem; }
+  .team { flex-direction: column-reverse; gap: 0.5rem; }
+  .team:last-child { flex-direction: column; }
+  .stat { padding: 1.5rem 1rem; }
+  .stat-side { position: static; display: inline-block; margin-bottom: 0.9rem; }
 }
