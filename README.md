@@ -45,3 +45,8 @@ npm run preview   # preview the production build
 | Career Track | Running-track timeline with a runner that follows your scroll | ScrollTrigger |
 | Let's Play | Contact with a magnetic, reticle-cornered email button | GSAP |
 
+Reduced-motion users get a simple fade instead of the shatter. The particles, the pinned sections and the horizontal scroll adapt on phones.
+
+## Deploy
+
+`npm run build` produces a static `dist/` folder. Drag it onto Netlify, or push the repo to Vercel or GitHub Pages. No server is needed.
