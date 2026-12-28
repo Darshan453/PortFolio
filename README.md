@@ -13,6 +13,20 @@ npm run build     # production build → dist/
 npm run preview   # preview the production build
 ```
 
+## Make it yours
+
+**All text is in [`src/data.js`](src/data.js):** name, degree, college, email, socials, manifesto, stats, scoreboard, skills, projects and timeline. Edit that one file and the whole site updates.
+
+| Want to change…           | Where                                              |
+| ------------------------- | -------------------------------------------------- |
+| Manifesto statements      | `manifesto` in `src/data.js` (`*words*` turn gold serif) |
+| Kit colours (Home / Away) | `--gold` / `--platinum` in `src/style.css`, and `COLORS` in `src/main.js` |
+| Fonts                     | `--f-wide`, `--f-serif`, `--f-body`, `--f-mono` in `src/style.css` |
+| Loader (stadium + glass)  | `src/preloader.js`                                 |
+| Sounds                    | `src/sound.js`                                     |
+| 3D shapes / particle count| `src/scene.js`                                     |
+| Where the 3D shape sits per section | `sceneStates` in `src/main.js`           |
+
 ## What's inside
 
 | Section | Idea | Tech |
