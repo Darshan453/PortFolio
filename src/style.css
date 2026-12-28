@@ -589,4 +589,5 @@ body[data-mode='code'] .mt-knob { transform: translateX(20px); }
   .tl-item { grid-template-columns: 1fr; padding-left: 44px; gap: 0.6rem; }
   .tl-item:nth-child(n) .tl-card, .tl-item:nth-child(n) .tl-year { grid-column: 1; grid-row: auto; text-align: left; padding: 0; }
   .tl-item:nth-child(n) .tl-card { padding: 1.4rem; }
+  .footer { justify-content: center; text-align: center; }
 }
